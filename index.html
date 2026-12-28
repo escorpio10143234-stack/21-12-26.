@@ -10,11 +10,17 @@
     --accent:#7c5cff; --accent2:#22d3ee; --danger:#ff5c7a;
     --border:#262b45; --radius:14px;
     --warn:#ffc107; --ok:#22c55e;
+    --cal-today-bg:#60a5fa; --cal-today-text:#0b1020;
+    --ev-tarea:#a5b4fc; --ev-examen:#fca5a5; --ev-entrega:#67e8f9; --ev-exposicion:#c4b5fd;
+    --ev-text:#0f1220;
   }
   [data-theme="light"]{
     --bg:#f5f7ff; --panel:#ffffff; --text:#1a1d2e; --muted:#6b7190;
     --accent:#5b3df5; --accent2:#0ea5b7; --border:#e2e6f3;
     --warn:#b45309; --ok:#15803d;
+    --cal-today-bg:#3b82f6; --cal-today-text:#ffffff;
+    --ev-tarea:#818cf8; --ev-examen:#f87171; --ev-entrega:#22d3ee; --ev-exposicion:#a78bfa;
+    --ev-text:#0b1020;
   }
   *{box-sizing:border-box}
   body{margin:0;font-family:system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);transition:.2s}
@@ -92,7 +98,7 @@
   }
   textarea{resize:vertical;min-height:56px}
 
-  /* ===== Banner recordatorios ===== */
+  /* ===== Banner de recordatorios (glass) ===== */
   .reminder-banner{
     display:flex;align-items:center;gap:10px;flex-wrap:wrap;
     padding:10px 14px;border-radius:14px;
@@ -278,7 +284,6 @@
   }
   [data-theme="light"] .schedule-editor tr.recess td{background:rgba(91,61,245,.06)}
   .editor-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
-
   .schedule-modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;
                            align-items:flex-start;justify-content:center;z-index:150;padding:20px;overflow:auto}
   .schedule-modal-backdrop.open{display:flex}
@@ -287,10 +292,10 @@
   .schedule-modal h3{margin:0 0 4px;font-size:16px}
   .schedule-modal .subtitle{color:var(--muted);font-size:12px;margin:0 0 14px}
 
-  /* ===== Calendario ===== */
+  /* ===== Calendario académico (estilo Google Calendar) ===== */
   .cal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap}
-  .cal-head .cal-nav{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-  .cal-head .cal-month{font-weight:700;font-size:15px;min-width:150px;text-align:center;text-transform:capitalize}
+  .cal-head .cal-nav{display:flex;gap:6px;align-items:center}
+  .cal-head .cal-month{font-weight:700;font-size:15px;min-width:160px;text-align:center;text-transform:capitalize}
   .cal-filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
   .cal-filter{
     font-size:11px;padding:4px 9px;border-radius:999px;cursor:pointer;
@@ -301,45 +306,52 @@
   .cal-filter[data-type="examen"].active{background:var(--danger)}
   .cal-filter[data-type="entrega"].active{background:var(--warn)}
   .cal-filter[data-type="exposicion"].active{background:var(--accent2)}
-  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
-  @media(max-width:700px){.cal-grid{gap:4px}}
-  .cal-dow{font-size:10px;color:var(--muted);text-align:center;text-transform:uppercase;letter-spacing:.5px;padding:4px 0}
+
+  .cal-grid{
+    display:grid;grid-template-columns:repeat(7,1fr);
+    gap:1px;background:var(--border);border:1px solid var(--border);border-radius:10px;overflow:hidden;
+  }
+  .cal-dow{
+    background:var(--panel);color:var(--muted);font-size:10px;font-weight:700;
+    text-transform:uppercase;letter-spacing:.5px;text-align:center;padding:6px 0;
+  }
   .cal-cell{
-    background:var(--bg);border:1px solid var(--border);border-radius:10px;
-    min-height:84px;padding:5px;cursor:pointer;display:flex;flex-direction:column;gap:3px;
-    transition:.15s;overflow:hidden;
+    background:var(--panel);min-height:96px;padding:6px 6px 5px;cursor:pointer;
+    display:flex;flex-direction:column;gap:3px;transition:background .15s;
+    position:relative;overflow:hidden;
   }
-  @media(max-width:700px){
-    .cal-cell{min-height:64px;padding:4px;border-radius:8px}
+  .cal-cell:hover{background:var(--bg)}
+  .cal-cell.other-month{opacity:.45}
+  .cal-cell .cal-daynum{
+    font-size:11px;font-weight:700;color:var(--muted);text-align:center;
+    width:22px;height:22px;line-height:22px;border-radius:50%;margin:0 auto 2px;
   }
-  .cal-cell:hover{border-color:var(--accent)}
-  .cal-cell.other-month{opacity:.4}
-  .cal-cell.today{border-color:var(--accent);box-shadow:0 0 0 2px rgba(124,92,255,.25)}
-  .cal-cell .cal-daynum{font-size:11px;font-weight:700;color:var(--muted);flex:0 0 auto}
-  .cal-cell.today .cal-daynum{color:var(--accent)}
-  .cal-chips{display:flex;flex-direction:column;gap:2px;overflow:hidden;flex:1 1 auto}
-  .cal-chip{
+  .cal-cell.today .cal-daynum{
+    background:var(--cal-today-bg);color:var(--cal-today-text);
+  }
+  .cal-events{display:flex;flex-direction:column;gap:2px;min-height:0}
+  .cal-event{
     display:flex;align-items:center;gap:4px;
-    font-size:10px;font-weight:600;line-height:1.3;
-    padding:1px 5px;border-radius:999px;
-    background:rgba(255,255,255,.06);border:1px solid transparent;
-    color:var(--text);
+    font-size:10.5px;line-height:1.35;
+    padding:1px 5px;border-radius:5px;
+    color:var(--ev-text);font-weight:600;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-    min-width:0;
+    cursor:pointer;border:none;text-align:left;
   }
-  [data-theme="light"] .cal-chip{background:rgba(0,0,0,.04);border-color:rgba(0,0,0,.06)}
-  .cal-chip .chip-dot{width:6px;height:6px;border-radius:50%;flex:0 0 auto}
-  .cal-chip.chip-tarea .chip-dot{background:var(--accent)}
-  .cal-chip.chip-examen .chip-dot{background:var(--danger)}
-  .cal-chip.chip-entrega .chip-dot{background:var(--warn)}
-  .cal-chip.chip-exposicion .chip-dot{background:var(--accent2)}
-  .cal-chip .chip-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-  .cal-chip.more{
-    background:rgba(154,160,195,.16);color:var(--muted);justify-content:center;
-    font-size:9px;font-weight:700;
+  .cal-event.tarea{background:var(--ev-tarea)}
+  .cal-event.examen{background:var(--ev-examen)}
+  .cal-event.entrega{background:var(--ev-entrega)}
+  .cal-event.exposicion{background:var(--ev-exposicion)}
+  .cal-event.done{opacity:.7;text-decoration:line-through}
+  .cal-event .ev-mark{font-size:9px;flex:0 0 auto}
+  .cal-more{
+    font-size:9.5px;color:var(--muted);text-align:left;padding:1px 5px;
   }
-  @media(max-width:700px){
-    .cal-chip{font-size:9px;padding:1px 4px}
+  @media(max-width:640px){
+    .cal-cell{min-height:74px;padding:4px 3px}
+    .cal-cell .cal-daynum{width:18px;height:18px;line-height:18px;font-size:10px}
+    .cal-event{font-size:9px;padding:1px 3px;border-radius:4px}
+    .cal-dow{font-size:9px;padding:4px 0}
   }
 
   /* ===== Modales ===== */
@@ -422,7 +434,7 @@
 </header>
 
 <main>
-  <!-- Banner recordatorios -->
+  <!-- Banner de recordatorios -->
   <section id="reminderSection" style="padding:0;border:none;background:transparent">
     <div class="reminder-banner" id="reminderBanner" style="display:none">
       <span class="rb-title">🔔 Recordatorios</span>
@@ -435,7 +447,7 @@
     </div>
   </section>
 
-  <!-- Formulario -->
+  <!-- Formulario desplegable -->
   <section id="taskFormPanel" style="padding:0;border:none;background:transparent">
     <div class="task-form-panel" id="taskFormWrap">
       <div class="panel" style="border:1px solid var(--border);border-radius:var(--radius);padding:16px">
@@ -789,6 +801,7 @@ function classifyReminders(){
   });
   return { late, soon, exams };
 }
+
 const reminderBanner = document.getElementById('reminderBanner');
 const chipLate = document.getElementById('chipLate');
 const chipSoon = document.getElementById('chipSoon');
@@ -935,12 +948,17 @@ function nextClassForSubject(subject){
     const dayMap = s[dayName];
     if(!dayMap) continue;
     let bestP = Infinity;
-    for(const p of PERIODS){ if(dayMap[p] === subject && p < bestP) bestP = p; }
+    for(const p of PERIODS){
+      if(dayMap[p] === subject && p < bestP) bestP = p;
+    }
     if(bestP !== Infinity) return { found:true, dayName, dayIdx, period:bestP, rank };
   }
   return { found:false, dayName:'', dayIdx:-1, period:99, rank:99 };
 }
-function dueTimestamp(task){ const d = taskDueDateObj(task); return d ? d.getTime() : Infinity; }
+function dueTimestamp(task){
+  const d = taskDueDateObj(task);
+  return d ? d.getTime() : Infinity;
+}
 function sortTasks(tasks){
   return [...tasks].sort((a,b)=>{
     const na = nextClassForSubject(a.subject);
@@ -973,10 +991,17 @@ const scheduleModalSubtitle = document.getElementById('scheduleModalSubtitle');
 let editorMode = 'onboarding';
 let editorDraft = null;
 
-function emptySchedule(){ const s = {}; DAYS.forEach(d=>{ s[d]={}; PERIODS.forEach(p=>s[d][p]=''); }); return s; }
+function emptySchedule(){
+  const s = {};
+  DAYS.forEach(d=>{ s[d] = {}; PERIODS.forEach(p=>s[d][p] = ''); });
+  return s;
+}
 function ensureScheduleShape(s){
   const out = {};
-  DAYS.forEach(d=>{ out[d]={}; PERIODS.forEach(p=>{ out[d][p]=(s && s[d] && s[d][p]) ? s[d][p] : ''; }); });
+  DAYS.forEach(d=>{
+    out[d] = {};
+    PERIODS.forEach(p=>{ out[d][p] = (s && s[d] && s[d][p]) ? s[d][p] : ''; });
+  });
   return out;
 }
 function renderScheduleView(){
@@ -1000,7 +1025,8 @@ function renderScheduleView(){
 }
 function openScheduleEditor(mode){
   editorMode = mode;
-  editorDraft = (mode==='edit' && state.schedule) ? ensureScheduleShape(state.schedule) : emptySchedule();
+  editorDraft = (mode==='edit' && state.schedule)
+    ? ensureScheduleShape(state.schedule) : emptySchedule();
   scheduleModalTitle.textContent = mode==='onboarding'?'Horario semanal':'Editar horario';
   scheduleModalSubtitle.textContent = mode==='onboarding'
     ? 'Configura tus materias por día. Puedes editarlo después.'
@@ -1011,6 +1037,7 @@ function openScheduleEditor(mode){
 }
 function closeScheduleModal(){ scheduleModal.classList.remove('open'); editorDraft=null; }
 scheduleCancelBtn.addEventListener('click', closeScheduleModal);
+
 function renderScheduleEditor(){
   let html = '<table class="schedule-editor"><thead><tr><th>#</th>';
   DAYS.forEach(d=> html += `<th>${d}</th>`);
@@ -1060,18 +1087,21 @@ scheduleSaveBtn.addEventListener('click', ()=>{
     if(sel.value === '__custom__'){
       const inp = scheduleEditorWrap.querySelector(`input[data-custom-day="${d}"][data-custom-period="${p}"]`);
       editorDraft[d][p] = inp ? inp.value.trim() : '';
-    } else { editorDraft[d][p] = sel.value; }
+    } else {
+      editorDraft[d][p] = sel.value;
+    }
   });
   state.schedule = ensureScheduleShape(editorDraft);
-  save(); closeScheduleModal(); renderScheduleView(); renderTasks(); renderReminders();
+  save();
+  closeScheduleModal();
+  renderAll();
   showToast(editorMode==='onboarding'?'Horario guardado':'Horario actualizado', '📅');
 });
 document.getElementById('editScheduleBtn').addEventListener('click', ()=>openScheduleEditor('edit'));
 document.getElementById('clearScheduleBtn').addEventListener('click', ()=>{
   if(!state.schedule) return;
   if(confirm('¿Limpiar todo el horario semanal? Esta acción no se puede deshacer.')){
-    state.schedule = null; save();
-    renderScheduleView(); renderTasks(); renderReminders();
+    state.schedule = null; save(); renderAll();
     showToast('Horario limpiado', '🧹');
   }
 });
@@ -1114,13 +1144,8 @@ const subjectSelect = document.getElementById('taskSubject');
 const customSubjectLabel = document.getElementById('customSubjectLabel');
 const customSubjectInput = document.getElementById('taskCustomSubject');
 subjectSelect.addEventListener('change', ()=>{
-  if(subjectSelect.value === '__custom__'){
-    customSubjectLabel.style.display = 'flex';
-    customSubjectInput.focus();
-  } else {
-    customSubjectLabel.style.display = 'none';
-    customSubjectInput.value = '';
-  }
+  if(subjectSelect.value === '__custom__'){ customSubjectLabel.style.display = 'flex'; customSubjectInput.focus(); }
+  else { customSubjectLabel.style.display = 'none'; customSubjectInput.value = ''; }
 });
 taskForm.addEventListener('submit', e=>{
   e.preventDefault();
@@ -1135,31 +1160,19 @@ taskForm.addEventListener('submit', e=>{
   const desc = document.getElementById('taskDesc').value.trim();
   if(!desc){ showToast('Añade una descripción', '⚠️'); return; }
   const type = document.getElementById('taskType').value || 'tarea';
-
   const dayStr = document.getElementById('taskDay').value.trim();
   const monthStr = document.getElementById('taskMonth').value.trim();
   let dueDate = null;
   if(dayStr || monthStr){
-    if(!dayStr || !monthStr){
-      showToast('Completa día y mes de la fecha (o déjala vacía)', '⚠️'); return;
-    }
+    if(!dayStr || !monthStr){ showToast('Completa día y mes de la fecha (o déjala vacía)', '⚠️'); return; }
     const v = validateDate(dayStr, monthStr);
     if(!v.ok){ showToast(v.msg, '⚠️'); return; }
     dueDate = { day:v.day, month:v.month, year:27 };
   }
-
   state.tasks.push({
-    id: uid(),
-    title,
-    subject,
-    description: desc,
-    type,
-    dueDate,
-    status:'todo',
-    createdAt:Date.now(),
-    completedAt:null
+    id: uid(), title, subject, description: desc, type, dueDate,
+    status:'todo', createdAt:Date.now(), completedAt:null
   });
-
   taskForm.reset();
   subjectSelect.value = '';
   customSubjectLabel.style.display = 'none';
@@ -1207,9 +1220,7 @@ gcOk.addEventListener('click', ()=>{
   if(typeof pm.onConfirm === 'function') pm.onConfirm();
 });
 gcCancel.addEventListener('click', ()=>closeGlassConfirm(true));
-document.addEventListener('keydown', e=>{
-  if(e.key==='Escape' && pendingMove) closeGlassConfirm(true);
-});
+document.addEventListener('keydown', e=>{ if(e.key==='Escape' && pendingMove) closeGlassConfirm(true); });
 
 /* ========== MOVIMIENTO DE TAREAS ========== */
 function requestMove(taskId, toCol, opts = {}){
@@ -1260,7 +1271,6 @@ const searchClear = document.getElementById('searchClear');
 const emptySearch = document.getElementById('emptySearch');
 const emptyClearBtn = document.getElementById('emptyClearBtn');
 let searchQuery = '';
-
 function normalize(s){ return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); }
 function matchesSearch(task, q){
   if(!q) return true;
@@ -1277,13 +1287,11 @@ searchInput.addEventListener('input', ()=>{
 });
 searchClear.addEventListener('click', ()=>{
   searchInput.value = ''; searchQuery = '';
-  searchClear.classList.remove('show');
-  renderTasks();
+  searchClear.classList.remove('show'); renderTasks();
 });
 emptyClearBtn.addEventListener('click', ()=>{
   searchInput.value = ''; searchQuery = '';
-  searchClear.classList.remove('show');
-  renderTasks();
+  searchClear.classList.remove('show'); renderTasks();
 });
 
 /* ========== KANBAN RENDER ========== */
@@ -1306,7 +1314,6 @@ function renderTasks(){
       card.tabIndex = 0;
       card.setAttribute('role','listitem');
       card.setAttribute('aria-label', `Tarea ${t.title}`);
-
       const idx = STATUSES.indexOf(t.status);
       const nxt = nextClassLabel(t.subject);
       const typeKey = t.type || 'tarea';
@@ -1381,8 +1388,8 @@ function renderTasks(){
       col.appendChild(card);
     });
   });
-  if(searchQuery.trim() && totalVisible === 0) emptySearch.style.display = '';
-  else emptySearch.style.display = 'none';
+  if(searchQuery.trim() && totalVisible === 0){ emptySearch.style.display = ''; }
+  else { emptySearch.style.display = 'none'; }
 }
 function closeAllMenus(){
   document.querySelectorAll('.menu-dropdown.open').forEach(m=>m.classList.remove('open'));
@@ -1390,9 +1397,7 @@ function closeAllMenus(){
 }
 document.addEventListener('click', ()=>closeAllMenus());
 document.addEventListener('keydown', e=>{
-  if(e.key==='Escape'){
-    closeAllMenus(); closeEditModal(); closeDeleteModal(); closeDayModal();
-  }
+  if(e.key==='Escape'){ closeAllMenus(); closeEditModal(); closeDeleteModal(); closeDayModal(); }
 });
 document.querySelectorAll('.col').forEach(col=>{
   col.addEventListener('dragover', e=>{ e.preventDefault(); col.classList.add('drag-over'); });
@@ -1426,22 +1431,13 @@ function openEditModal(id){
   document.getElementById('editDesc').value = t.description || '';
   document.getElementById('editType').value = t.type || 'tarea';
   document.getElementById('editStatus').value = t.status || 'todo';
-  if(SUBJECT_OPTIONS.includes(t.subject)){
-    editSubject.value = t.subject;
-    editCustomLabel.style.display='none'; editCustomInput.value='';
-  } else if(t.subject){
-    editSubject.value = '__custom__';
-    editCustomLabel.style.display='flex'; editCustomInput.value = t.subject;
-  } else {
-    editSubject.value=''; editCustomLabel.style.display='none'; editCustomInput.value='';
-  }
+  if(SUBJECT_OPTIONS.includes(t.subject)){ editSubject.value = t.subject; editCustomLabel.style.display='none'; editCustomInput.value=''; }
+  else if(t.subject){ editSubject.value = '__custom__'; editCustomLabel.style.display='flex'; editCustomInput.value = t.subject; }
+  else { editSubject.value=''; editCustomLabel.style.display='none'; editCustomInput.value=''; }
   if(t.dueDate && t.dueDate.day && t.dueDate.month){
     document.getElementById('editDay').value = String(t.dueDate.day).padStart(2,'0');
     document.getElementById('editMonth').value = String(t.dueDate.month).padStart(2,'0');
-  } else {
-    document.getElementById('editDay').value='';
-    document.getElementById('editMonth').value='';
-  }
+  } else { document.getElementById('editDay').value=''; document.getElementById('editMonth').value=''; }
   editModal.classList.add('open');
   document.getElementById('editTitleInput').focus();
 }
@@ -1481,7 +1477,9 @@ editForm.addEventListener('submit', e=>{
     if(t.status==='done' && !t.completedAt) t.completedAt = Date.now();
     if(t.status!=='done') t.completedAt = null;
   }
-  save(); closeEditModal(); renderAll();
+  save();
+  closeEditModal();
+  renderAll();
   showToast('Tarea actualizada', '✏️');
 });
 
@@ -1501,7 +1499,7 @@ deleteConfirm.addEventListener('click', ()=>{
   showToast('Tarea eliminada', '🗑️');
 });
 
-/* ========== CALENDARIO ACADÉMICO ========== */
+/* ========== CALENDARIO ACADÉMICO (estilo Google Calendar) ========== */
 const calMonth = document.getElementById('calMonth');
 const calGrid = document.getElementById('calGrid');
 const calPrev = document.getElementById('calPrev');
@@ -1519,24 +1517,13 @@ let dayModalDate = null;
 
 const MONTH_NAMES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const DOW = ['L','M','X','J','V','S','D'];
-
-/* Máximo de chips visibles según ancho (2 en móvil, 3 en escritorio) */
-function calMaxVisible(){
-  return window.innerWidth <= 700 ? 2 : 3;
-}
-
-function tasksForDate(date){
-  const ds = dateToLocalStr(date);
-  return state.tasks.filter(t=>{
-    const d = taskDueDateObj(t);
-    return d && dateToLocalStr(d) === ds;
-  });
-}
+const MAX_BARS_PER_CELL = 3;
 
 function renderCalendar(){
   calMonth.textContent = `${MONTH_NAMES[calCurrent.getMonth()]} ${calCurrent.getFullYear()}`;
   calGrid.innerHTML = '';
 
+  // Cabecera de días de la semana
   DOW.forEach(d=>{
     const el = document.createElement('div');
     el.className = 'cal-dow';
@@ -1547,83 +1534,110 @@ function renderCalendar(){
   const year = calCurrent.getFullYear();
   const month = calCurrent.getMonth();
   const first = new Date(year, month, 1);
-  const startWeekday = (first.getDay() + 6) % 7; // Lunes=0
+  const startWeekday = (first.getDay() + 6) % 7; // Lunes = 0
   const daysInMonth = new Date(year, month+1, 0).getDate();
   const prevMonthDays = new Date(year, month, 0).getDate();
 
+  // Días del mes anterior (relleno)
   for(let i=startWeekday-1; i>=0; i--){
     const d = prevMonthDays - i;
-    calGrid.appendChild(buildCalCell(new Date(year, month-1, d), true));
+    const date = new Date(year, month-1, d);
+    calGrid.appendChild(buildCalCell(date, true));
   }
+  // Días del mes actual
   for(let d=1; d<=daysInMonth; d++){
-    calGrid.appendChild(buildCalCell(new Date(year, month, d), false));
+    const date = new Date(year, month, d);
+    calGrid.appendChild(buildCalCell(date, false));
   }
+  // Relleno final para completar la última semana
   const totalCells = startWeekday + daysInMonth;
   const remaining = (7 - (totalCells % 7)) % 7;
   for(let d=1; d<=remaining; d++){
-    calGrid.appendChild(buildCalCell(new Date(year, month+1, d), true));
+    const date = new Date(year, month+1, d);
+    calGrid.appendChild(buildCalCell(date, true));
   }
+}
+
+function tasksForDate(date){
+  const ds = dateToLocalStr(date);
+  return state.tasks.filter(t=>{
+    const d = taskDueDateObj(t);
+    return d && dateToLocalStr(d) === ds;
+  });
 }
 
 function buildCalCell(date, otherMonth){
   const cell = document.createElement('div');
   cell.className = 'cal-cell' + (otherMonth ? ' other-month' : '');
-  const isToday = dateToLocalStr(date) === todayLocalStr();
-  if(isToday) cell.classList.add('today');
+  if(dateToLocalStr(date) === todayLocalStr()) cell.classList.add('today');
 
-  // Tareas del día filtradas por tipo
-  const tasksOfDay = tasksForDate(date).filter(t=>calFilterSet[t.type || 'tarea']);
-  const maxVisible = calMaxVisible();
-
-  cell.setAttribute('aria-label',
-    `${date.getDate()} de ${MONTH_NAMES[date.getMonth()]}, ${tasksOfDay.length} actividad${tasksOfDay.length===1?'':'es'}`);
-
+  // Número del día centrado arriba
   const daynum = document.createElement('div');
   daynum.className = 'cal-daynum';
   daynum.textContent = date.getDate();
   cell.appendChild(daynum);
 
-  const chipsWrap = document.createElement('div');
-  chipsWrap.className = 'cal-chips';
+  // Barras de eventos
+  const eventsBox = document.createElement('div');
+  eventsBox.className = 'cal-events';
 
-  const visible = tasksOfDay.slice(0, maxVisible);
+  const tasks = tasksForDate(date).filter(t=>calFilterSet[t.type || 'tarea']);
+  const visible = tasks.slice(0, MAX_BARS_PER_CELL);
   visible.forEach(t=>{
-    const typeKey = t.type || 'tarea';
-    const chip = document.createElement('div');
-    chip.className = `cal-chip chip-${typeKey}`;
-    chip.title = `${t.title} · ${t.subject || 'Sin materia'} · ${TYPE_LABELS[typeKey] || 'Tarea'}`;
-    chip.innerHTML = `<span class="chip-dot" aria-hidden="true"></span><span class="chip-text">${escapeHtml(t.title)}</span>`;
-    chipsWrap.appendChild(chip);
+    const key = t.type || 'tarea';
+    const bar = document.createElement('button');
+    bar.type = 'button';
+    bar.className = `cal-event ${key}${t.status === 'done' ? ' done' : ''}`;
+    bar.setAttribute('title', `${t.title} · ${t.subject || ''} · ${TYPE_LABELS[key]}`);
+    bar.dataset.eventId = t.id;
+
+    if(key === 'tarea'){
+      const mark = document.createElement('span');
+      mark.className = 'ev-mark';
+      mark.textContent = t.status === 'done' ? '✓' : '○';
+      bar.appendChild(mark);
+    }
+    const text = document.createElement('span');
+    text.textContent = t.title || '(sin nombre)';
+    text.style.overflow = 'hidden';
+    text.style.textOverflow = 'ellipsis';
+    text.style.whiteSpace = 'nowrap';
+    text.style.flex = '1';
+    bar.appendChild(text);
+
+    bar.addEventListener('click', e=>{
+      e.stopPropagation();
+      openDayModal(date);
+    });
+    eventsBox.appendChild(bar);
   });
 
-  if(tasksOfDay.length > maxVisible){
+  if(tasks.length > MAX_BARS_PER_CELL){
     const more = document.createElement('div');
-    more.className = 'cal-chip more';
-    more.textContent = `+${tasksOfDay.length - maxVisible} más`;
-    more.title = `${tasksOfDay.length - maxVisible} actividad(es) más`;
-    chipsWrap.appendChild(more);
+    more.className = 'cal-more';
+    more.textContent = `+${tasks.length - MAX_BARS_PER_CELL} más`;
+    eventsBox.appendChild(more);
   }
 
-  cell.appendChild(chipsWrap);
-
-  // Clic en cualquier parte de la celda abre el modal del día
+  cell.appendChild(eventsBox);
   cell.addEventListener('click', ()=>openDayModal(date));
   return cell;
 }
 
 function openDayModal(date){
   dayModalDate = date;
-  dayModalTitle.textContent = `${date.getDate()} ${MONTH_NAMES[date.getMonth()]} ${date.getFullYear()}`;
-  const tasks = tasksForDate(date);
+  const label = `${date.getDate()} de ${MONTH_NAMES[date.getMonth()]} de ${date.getFullYear()}`;
+  dayModalTitle.textContent = label;
+  const tasks = tasksForDate(date).filter(t=>calFilterSet[t.type || 'tarea']);
   if(tasks.length === 0){
     dayModalList.innerHTML = '<p style="color:var(--muted);font-size:13px;margin:0">Sin actividades para este día.</p>';
   } else {
     dayModalList.innerHTML = tasks.map(t=>{
       const key = t.type || 'tarea';
-      const tagCls = key === 'examen' ? 'exam' : (key === 'entrega' ? 'soon' : '');
-      return `<div class="reminder-item" data-modal-task="${t.id}" title="${escapeHtml(t.title)} · ${escapeHtml(t.subject||'')} · ${TYPE_LABELS[key]}">
-        <span class="ri-tag ${tagCls}">${TYPE_LABELS[key]}</span>
-        <span class="ri-title">${escapeHtml(t.title)}</span>
+      const doneCls = t.status === 'done' ? 'style="opacity:.7;text-decoration:line-through"' : '';
+      return `<div class="reminder-item" data-modal-task="${t.id}">
+        <span class="ri-tag ${key === 'examen' ? 'exam' : (key==='entrega' ? 'soon' : '')}">${TYPE_LABELS[key]}</span>
+        <span class="ri-title" ${doneCls}>${escapeHtml(t.title)}</span>
         <span class="ri-meta">${escapeHtml(t.subject||'')}</span>
       </div>`;
     }).join('');
@@ -1677,7 +1691,6 @@ const donutCanvas = document.getElementById('donutCanvas');
 const donutPct = document.getElementById('donutPct');
 const donutLbl = document.getElementById('donutLbl');
 const donutLegend = document.getElementById('donutLegend');
-
 function readColors(){
   const s = getComputedStyle(document.body);
   return {
@@ -1690,22 +1703,18 @@ function readColors(){
     bg:    s.getPropertyValue('--bg').trim()      || '#0f1220'
   };
 }
-
 function renderStats(){
   const todo  = state.tasks.filter(t=>t.status==='todo').length;
   const doing = state.tasks.filter(t=>t.status==='doing').length;
   const done  = state.tasks.filter(t=>t.status==='done').length;
   const total = state.tasks.length;
-
   document.getElementById('statTodo').textContent = todo;
   document.getElementById('statDoing').textContent = doing;
   document.getElementById('statDone').textContent = done;
   document.getElementById('statTotal').textContent = total;
-
   const pct = total === 0 ? 0 : Math.round((done/total)*100);
   donutPct.textContent = pct + '%';
   donutLbl.textContent = total === 0 ? 'Sin tareas' : 'Terminadas';
-
   const colors = readColors();
   const items = [
     { key:'todo',  name:'Pendiente',  count:todo,  color:colors.todo  },
@@ -1720,10 +1729,8 @@ function renderStats(){
     </div>
   `).join('') + (total===0
     ? `<div class="donut-empty">Aún no hay tareas. Añade una para ver tu progreso.</div>` : '');
-
   drawDonut({ todo, doing, done, total }, colors);
 }
-
 function drawDonut(counts, colors){
   const c = donutCanvas;
   const dpr = window.devicePixelRatio || 1;
@@ -1733,20 +1740,16 @@ function drawDonut(counts, colors){
   const ctx = c.getContext('2d');
   ctx.setTransform(dpr,0,0,dpr,0,0);
   ctx.clearRect(0,0,size,size);
-
   const cx = size/2, cy = size/2, radius = 66, lineWidth = 22;
   ctx.beginPath(); ctx.arc(cx, cy, radius, 0, Math.PI*2);
   ctx.strokeStyle = colors.border; ctx.lineWidth = lineWidth; ctx.stroke();
-
   const total = counts.total;
   if(total === 0) return;
-
   const segments = [
     { value: counts.todo,  color: colors.todo  },
     { value: counts.doing, color: colors.doing },
     { value: counts.done,  color: colors.done  }
   ].filter(s=>s.value>0);
-
   let start = -Math.PI/2; const gap = 0.02;
   segments.forEach(seg=>{
     const angle = (seg.value/total)*Math.PI*2;
@@ -1818,10 +1821,7 @@ function renderAll(){
   updateNotifButton();
 }
 renderAll();
-window.addEventListener('resize', ()=>{
-  renderStats();
-  renderCalendar(); // recalcular chips visibles según ancho
-});
+window.addEventListener('resize', ()=>renderStats());
 
 initSplash();
 </script>
