@@ -86,7 +86,6 @@
   .danger{background:var(--danger);border-color:var(--danger);color:#fff}
   .small{font-size:12px;padding:6px 10px}
   main{max-width:1100px;margin:auto;padding:16px;display:flex;flex-direction:column;gap:16px}
-  /* Orden por CSS (las secciones tienen id para order) */
   #schedulePanel{order:1}
   #calendarPanel{order:2}
   #kanbanPanel{order:3}
@@ -190,14 +189,42 @@
   .sp-state.default{background:rgba(154,160,195,.2);color:var(--muted)}
   .sp-state.unsupported{background:rgba(154,160,195,.2);color:var(--muted)}
 
-  /* Orden de secciones */
-  .order-list{display:flex;flex-direction:column;gap:6px;margin-top:6px}
-  .order-item{display:flex;align-items:center;gap:8px;font-size:12px;min-width:0}
-  .order-item .order-name{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .order-item .order-btn{width:26px;height:26px;padding:0;font-size:12px;border-radius:8px;
-    background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:inherit}
-  .order-item .order-btn:disabled{opacity:.35;cursor:default}
-  .order-actions{display:flex;gap:6px;margin-top:8px}
+  /* ===== Modal Orden de los tableros ===== */
+  #orderModal{z-index:600}
+  .order-modal{
+    background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);
+    width:100%;max-width:460px;padding:18px;
+    box-shadow:0 20px 60px rgba(0,0,0,.5);
+  }
+  .order-modal h3{margin:0 0 6px;font-size:16px}
+  .order-modal .sub{color:var(--muted);font-size:12px;margin:0 0 12px}
+  .order-rows{display:flex;flex-direction:column;gap:8px;touch-action:none}
+  .order-row{
+    display:flex;align-items:center;gap:10px;
+    padding:12px 12px;border-radius:12px;
+    background:var(--bg);border:1px solid var(--border);
+    font-size:14px;font-weight:600;color:var(--text);
+    user-select:none;cursor:grab;
+    transition:transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+    will-change:transform;
+  }
+  .order-row .grip{
+    flex:0 0 auto;font-size:16px;color:var(--muted);cursor:grab;touch-action:none;
+    padding:4px 6px;border-radius:8px;
+  }
+  .order-row .grip:hover{background:var(--panel);color:var(--text)}
+  .order-row.dragging{
+    cursor:grabbing;
+    border-color:var(--accent);
+    box-shadow:0 12px 30px rgba(0,0,0,.35), 0 0 0 2px rgba(124,92,255,.25);
+    z-index:2;position:relative;
+  }
+  .order-row.placeholder{opacity:.35}
+  .order-modal .modal-actions{margin-top:14px}
+  @media (prefers-reduced-motion: reduce){
+    .order-row{transition:none !important}
+    .settings-popover{transition:none !important}
+  }
 
   input, select, textarea{
     width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--border);
@@ -415,11 +442,28 @@
   .schedule-table td.period{background:var(--bg);color:var(--muted);font-weight:700;width:52px}
   .schedule-table td.subject{color:var(--text);min-height:36px;height:36px;word-break:break-word}
   .schedule-table td.subject.empty{color:var(--muted);font-style:italic;font-size:12px}
-  .schedule-table tr.recess td{
-    background:rgba(124,92,255,.08);color:var(--muted);font-style:italic;font-size:12px;
-    letter-spacing:.8px;text-transform:uppercase;padding:5px;
+
+  /* Franja Recreo (visible en desktop, móvil y editor) */
+  .schedule-table tr.recess td,
+  .schedule-editor tr.recess td{
+    background:rgba(124,92,255,.10);
+    color:var(--muted);font-style:italic;font-size:12px;
+    letter-spacing:.8px;text-transform:uppercase;
+    padding:6px 10px;height:auto;min-height:30px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   }
-  [data-theme="light"] .schedule-table tr.recess td{background:rgba(91,61,245,.06)}
+  [data-theme="light"] .schedule-table tr.recess td,
+  [data-theme="light"] .schedule-editor tr.recess td{background:rgba(91,61,245,.08)}
+  .recess-line{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    width:100%;font-size:clamp(0.72rem, 2.8vw, 0.85rem);
+    padding:4px 8px;border-radius:999px;
+    background:linear-gradient(90deg, transparent, rgba(124,92,255,.18), transparent);
+    border:1px solid rgba(124,92,255,.25);
+    color:var(--muted);
+  }
+  .recess-line .r-ic{opacity:.85}
+  .recess-line .r-txt{letter-spacing:1px;text-transform:uppercase;font-weight:700}
 
   /* Editor del horario (móvil-friendly) */
   .schedule-editor{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}
@@ -437,14 +481,9 @@
     max-width:100%;box-sizing:border-box;
   }
   .schedule-editor .custom-input.show{display:block}
-  .schedule-editor tr.recess td{
-    background:rgba(124,92,255,.08);color:var(--muted);font-style:italic;font-size:11px;
-    letter-spacing:.6px;text-transform:uppercase;padding:4px;
-  }
-  [data-theme="light"] .schedule-editor tr.recess td{background:rgba(91,61,245,.06)}
   .editor-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
 
-  /* Vista móvil "por día" del horario (alternativa a la tabla) */
+  /* Vista móvil "por día" del horario */
   .schedule-mobile{display:none;flex-direction:column;gap:10px}
   .sm-day{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:10px}
   .sm-day-head{
@@ -463,7 +502,24 @@
     padding:6px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   }
   .sm-row .s.empty{color:var(--muted);font-style:italic;font-size:11px}
-  .sm-row .s.autofilled{opacity:.85}
+  .sm-recess{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    margin:2px 0;
+    min-height:30px;padding:4px 8px;border-radius:999px;
+    background:linear-gradient(90deg, transparent, rgba(124,92,255,.18), transparent);
+    border:1px solid rgba(124,92,255,.25);
+    color:var(--muted);font-size:clamp(0.72rem,2.8vw,0.85rem);
+    letter-spacing:.8px;text-transform:uppercase;font-weight:700;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  [data-theme="light"] .sm-recess{background:linear-gradient(90deg, transparent, rgba(91,61,245,.12), transparent)}
+
+  /* Botón Ver más / Ver menos */
+  .schedule-toggle{
+    display:flex;align-items:center;justify-content:center;
+    margin-top:10px;
+  }
+  .schedule-toggle button{font-size:12px;padding:6px 12px}
 
   .schedule-modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;
                            align-items:flex-start;justify-content:center;z-index:150;padding:20px;overflow:auto}
@@ -585,7 +641,6 @@
   }
   [data-theme="light"] .glass-confirm .gc-actions button.gc-cancel{color:#b02a45}
 
-  /* Confirmación de restablecimiento por encima de Ajustes */
   #resetModal{z-index:500}
 
   /* ===== Móvil ===== */
@@ -611,9 +666,11 @@
     .tag{font-size:10px;padding:2px 6px}
     button{font-size:12px;padding:6px 10px}
     .primary{padding:6px 10px}
-    /* En móvil, ocultar la tabla del horario y mostrar la vista por día */
     .schedule-table.desktop-view{display:none}
     .schedule-mobile{display:flex}
+    .schedule-table tr.recess td,
+    .schedule-editor tr.recess td{font-size:11px;min-height:28px;padding:5px 8px}
+    .sm-recess{min-height:28px}
   }
   @media (max-width:480px){
     header{padding:8px 10px;gap:6px}
@@ -637,6 +694,9 @@
     .schedule-table td.period{width:28px}
     .schedule-editor th{font-size:10px}
     .schedule-editor select{font-size:11px;padding:5px 6px;padding-right:22px}
+    .schedule-table tr.recess td,
+    .schedule-editor tr.recess td{font-size:10px;min-height:26px}
+    .sm-recess{font-size:10px;min-height:26px}
   }
 </style>
 </head>
@@ -710,9 +770,7 @@
   </div>
   <div class="sp-row" style="flex-wrap:wrap">
     <span class="sp-sub">Estado del permiso:</span>
-    <span class="sp-state default" id="notifPermState">—</span>
-    <span style="flex:1"></span>
-    <button type="button" class="sp-btn" id="notifRequestBtn">Probar / Solicitar permiso</button>
+    <span class="sp-state default" id="notifPermState">Denegado</span>
   </div>
   <div class="sp-row" style="flex-wrap:wrap">
     <span class="sp-sub" id="remindersCountSub">Recordatorios pendientes</span>
@@ -720,13 +778,9 @@
     <button type="button" class="sp-btn" id="openRemindersBtn">Ver recordatorios</button>
   </div>
 
-  <!-- Orden de secciones -->
-  <div class="sp-row" style="flex-wrap:wrap;flex-direction:column;align-items:stretch;gap:6px">
-    <div class="sp-label">Orden de secciones</div>
-    <div class="order-list" id="orderList"></div>
-    <div class="order-actions">
-      <button type="button" class="sp-btn" id="resetOrderBtn">Restablecer orden</button>
-    </div>
+  <!-- Orden de los tableros -->
+  <div class="sp-row" style="flex-wrap:wrap;justify-content:center">
+    <button type="button" class="sp-btn" id="openOrderModalBtn" style="width:100%">↕ Orden de los tableros</button>
   </div>
 
   <!-- Restablecer de fábrica -->
@@ -825,6 +879,9 @@
     </div>
     <div id="scheduleView"></div>
     <div class="schedule-mobile" id="scheduleMobile"></div>
+    <div class="schedule-toggle">
+      <button type="button" id="scheduleToggleBtn">Ver más</button>
+    </div>
   </section>
 
   <!-- 2° Calendario -->
@@ -995,6 +1052,22 @@
   </div>
 </div>
 
+<!-- Modal Orden de los tableros -->
+<div class="modal-backdrop" id="orderModal">
+  <div class="order-modal" role="dialog" aria-modal="true" aria-labelledby="orderModalTitle">
+    <h3 id="orderModalTitle">Orden de los tableros</h3>
+    <p class="sub">Arrastra verticalmente para cambiar el orden de las secciones.</p>
+    <div class="order-rows" id="orderRows"></div>
+    <div class="modal-actions" style="justify-content:space-between;flex-wrap:wrap;gap:8px">
+      <button type="button" id="orderResetBtn" class="small">Restablecer orden</button>
+      <div style="display:flex;gap:8px">
+        <button type="button" id="orderCancelBtn">Cancelar</button>
+        <button type="button" class="primary" id="orderDoneBtn">Listo</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- Modal confirmación restablecer de fábrica -->
 <div class="modal-backdrop" id="resetModal">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="resetTitle">
@@ -1042,6 +1115,7 @@ const DEFAULT = {
 };
 let state = load();
 let sectionOrder = loadOrder();
+let scheduleExpanded = false; // por defecto enfocado en el día
 
 function load(){
   try{
@@ -1088,7 +1162,7 @@ const SUBJECT_OPTIONS = ['Matemáticas','Literatura','C. Sociales','Biología','
   'E. Física','Inglés','Filosofía','Música','A. Plásticas','Valores'];
 const STATUSES = ['todo','doing','done'];
 const TYPE_LABELS = { tarea:'Tarea', examen:'Examen', entrega:'Entrega', exposicion:'Exposición' };
-const PAIR_MAP = { 1:2, 3:4, 5:6 }; // 7 no empareja
+const PAIR_MAP = { 1:2, 3:4, 5:6 };
 
 /* ========== TOASTS ========== */
 const toastContainer = document.getElementById('toastContainer');
@@ -1129,37 +1203,9 @@ function daysDiffFromToday(dateObj){
 
 /* ========== ORDEN DE SECCIONES (CSS order) ========== */
 function applySectionOrder(){
-  // Asignar CSS order según la posición en sectionOrder
   sectionOrder.forEach((id, idx)=>{
     const el = document.getElementById(id);
     if(el) el.style.order = String(idx + 1);
-  });
-  renderOrderList();
-}
-function renderOrderList(){
-  const list = document.getElementById('orderList');
-  if(!list) return;
-  list.innerHTML = sectionOrder.map((id, idx)=>{
-    const label = SECTION_LABELS[id] || id;
-    return `<div class="order-item">
-      <span class="order-name">${escapeHtml(label)}</span>
-      <button type="button" class="order-btn" data-move-up="${id}" ${idx===0?'disabled':''} aria-label="Subir ${escapeHtml(label)}">↑</button>
-      <button type="button" class="order-btn" data-move-down="${id}" ${idx===sectionOrder.length-1?'disabled':''} aria-label="Bajar ${escapeHtml(label)}">↓</button>
-    </div>`;
-  }).join('');
-  list.querySelectorAll('[data-move-up]').forEach(btn=>{
-    btn.addEventListener('click', ()=>{
-      const id = btn.dataset.moveUp;
-      const i = sectionOrder.indexOf(id);
-      if(i > 0){ [sectionOrder[i-1], sectionOrder[i]] = [sectionOrder[i], sectionOrder[i-1]]; saveOrder(); applySectionOrder(); }
-    });
-  });
-  list.querySelectorAll('[data-move-down]').forEach(btn=>{
-    btn.addEventListener('click', ()=>{
-      const id = btn.dataset.moveDown;
-      const i = sectionOrder.indexOf(id);
-      if(i < sectionOrder.length-1){ [sectionOrder[i], sectionOrder[i+1]] = [sectionOrder[i+1], sectionOrder[i]]; saveOrder(); applySectionOrder(); }
-    });
   });
 }
 
@@ -1260,7 +1306,6 @@ const notifToggle = document.getElementById('notifToggle');
 const notifTogglePanel = document.getElementById('notifTogglePanel');
 const notifPermState = document.getElementById('notifPermState');
 const notifSub = document.getElementById('notifSub');
-const notifRequestBtn = document.getElementById('notifRequestBtn');
 const openRemindersBtn = document.getElementById('openRemindersBtn');
 
 function notifSupported(){ return ('Notification' in window); }
@@ -1289,8 +1334,14 @@ function updateNotifUI(){
     else notifSub.textContent = 'Sin activar';
   }
   if(notifPermState){
-    notifPermState.className = 'sp-state ' + (perm === 'granted' ? 'granted' : perm === 'denied' ? 'denied' : perm === 'unsupported' ? 'unsupported' : 'default');
-    notifPermState.textContent = perm === 'granted' ? 'Concedido' : perm === 'denied' ? 'Bloqueado' : perm === 'unsupported' ? 'No soportado' : 'Pendiente';
+    // Normalización solicitada: granted -> Concedido; resto -> Denegado
+    if(perm === 'granted'){
+      notifPermState.className = 'sp-state granted';
+      notifPermState.textContent = 'Concedido';
+    } else {
+      notifPermState.className = 'sp-state denied';
+      notifPermState.textContent = 'Denegado';
+    }
   }
 }
 function requestAndEnableNotifications(){
@@ -1303,7 +1354,8 @@ function requestAndEnableNotifications(){
     return Promise.resolve(true);
   }
   if(Notification.permission === 'denied'){
-    showToast('Permiso denegado. Actívalo en ajustes del navegador.', '⚠️');
+    // Silencioso: solo actualizar UI
+    updateNotifUI();
     return Promise.resolve(false);
   }
   return Notification.requestPermission().then(p=>{
@@ -1314,7 +1366,7 @@ function requestAndEnableNotifications(){
       sendDailyNotifications();
       return true;
     }
-    showToast('Permiso denegado', '⚠️');
+    updateNotifUI();
     return false;
   });
 }
@@ -1337,7 +1389,6 @@ if(notifTogglePanel){
     if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); notifTogglePanel.click(); }
   });
 }
-if(notifRequestBtn) notifRequestBtn.addEventListener('click', ()=>requestAndEnableNotifications());
 if(openRemindersBtn){
   openRemindersBtn.addEventListener('click', ()=>{
     closeSettingsPopover();
@@ -1432,6 +1483,7 @@ function nextClassLabel(subject){
 const schedulePanel = document.getElementById('schedulePanel');
 const scheduleView = document.getElementById('scheduleView');
 const scheduleMobile = document.getElementById('scheduleMobile');
+const scheduleToggleBtn = document.getElementById('scheduleToggleBtn');
 const scheduleModal = document.getElementById('scheduleModal');
 const scheduleEditorWrap = document.getElementById('scheduleEditorWrap');
 const scheduleSaveBtn = document.getElementById('scheduleSaveBtn');
@@ -1455,30 +1507,55 @@ function ensureScheduleShape(s){
   return out;
 }
 
+/* Devuelve el día a enfocar: hoy si es L-V y tiene clases; si no, siguiente día hábil con clases; si ninguno, null */
+function focusDayName(){
+  if(!state.schedule) return null;
+  const s = ensureScheduleShape(state.schedule);
+  const todayIdx = todayLocalIdx();
+  if(todayIdx !== -1){
+    const name = DAYS[todayIdx];
+    if(PERIODS.some(p=>s[name][p])) return name;
+  }
+  // Buscar siguiente día hábil con clases
+  const order = todayIdx === -1 ? [0,1,2,3,4] : (()=>{ const o=[]; for(let i=1;i<=5;i++) o.push((todayIdx+i)%5); return o; })();
+  for(const idx of order){
+    const name = DAYS[idx];
+    if(PERIODS.some(p=>s[name][p])) return name;
+  }
+  return null;
+}
+
 function renderScheduleView(){
   if(!state.schedule){ schedulePanel.style.display='none'; return; }
   schedulePanel.style.display='';
   const s = ensureScheduleShape(state.schedule);
 
+  const focused = focusDayName();
+  const daysToShow = (scheduleExpanded || !focused) ? DAYS : [focused];
+
   // Vista tabla (desktop)
   let html = '<table class="schedule-table desktop-view"><thead><tr><th>Periodo</th>';
-  DAYS.forEach(d=> html += `<th>${d}</th>`);
+  daysToShow.forEach(d=> html += `<th>${d}</th>`);
   html += '</tr></thead><tbody>';
   PERIODS.forEach(p=>{
     html += `<tr><td class="period">${p}</td>`;
-    DAYS.forEach(d=>{
+    daysToShow.forEach(d=>{
       const val = s[d][p] || '';
       html += `<td class="subject ${val?'':'empty'}">${val?escapeHtml(val):'—'}</td>`;
     });
     html += '</tr>';
-    if(RECESS_AFTER.includes(p)) html += `<tr class="recess"><td colspan="${DAYS.length+1}">Recreo</td></tr>`;
+    if(RECESS_AFTER.includes(p)){
+      html += `<tr class="recess"><td colspan="${daysToShow.length+1}">
+        <span class="recess-line"><span class="r-ic">☕</span><span class="r-txt">Recreo</span></span>
+      </td></tr>`;
+    }
   });
   html += '</tbody></table>';
   scheduleView.innerHTML = html;
 
   // Vista por día (móvil)
   let mhtml = '';
-  DAYS.forEach(d=>{
+  daysToShow.forEach(d=>{
     const subjects = PERIODS.map(p=>s[d][p]).filter(Boolean);
     const count = subjects.length;
     mhtml += `<div class="sm-day">
@@ -1493,11 +1570,21 @@ function renderScheduleView(){
         <span class="p">${p}°</span>
         <span class="s ${val?'':'empty'}">${val?escapeHtml(val):'—'}</span>
       </div>`;
+      if(RECESS_AFTER.includes(p)){
+        mhtml += `<div class="sm-recess">☕ Recreo</div>`;
+      }
     });
     mhtml += `</div></div>`;
   });
   scheduleMobile.innerHTML = mhtml;
+
+  // Texto botón
+  scheduleToggleBtn.textContent = scheduleExpanded ? 'Ver menos' : 'Ver más';
 }
+scheduleToggleBtn.addEventListener('click', ()=>{
+  scheduleExpanded = !scheduleExpanded;
+  renderScheduleView();
+});
 
 function openScheduleEditor(mode){
   editorMode = mode;
@@ -1514,7 +1601,7 @@ function openScheduleEditor(mode){
 function closeScheduleModal(){ scheduleModal.classList.remove('open'); editorDraft=null; }
 scheduleCancelBtn.addEventListener('click', closeScheduleModal);
 
-/* ===== Editor con autocompletado de pares ===== */
+/* ===== Editor con autocompletado de pares y Recreo visible ===== */
 function renderScheduleEditor(){
   let html = '<table class="schedule-editor"><thead><tr><th>#</th>';
   DAYS.forEach(d=> html += `<th>${d}</th>`);
@@ -1539,17 +1626,19 @@ function renderScheduleEditor(){
       </td>`;
     });
     html += '</tr>';
-    if(RECESS_AFTER.includes(p)) html += `<tr class="recess"><td colspan="${DAYS.length+1}">Recreo</td></tr>`;
+    if(RECESS_AFTER.includes(p)){
+      html += `<tr class="recess"><td colspan="${DAYS.length+1}">
+        <span class="recess-line"><span class="r-ic">☕</span><span class="r-txt">Recreo</span></span>
+      </td></tr>`;
+    }
   });
   html += '</tbody></table>';
   scheduleEditorWrap.innerHTML = html;
 
-  // Inicializar data-autofilled (ninguno al abrir)
   scheduleEditorWrap.querySelectorAll('select[data-day]').forEach(sel=>{
     sel.dataset.autofilled = '';
   });
 
-  // Listener principal
   scheduleEditorWrap.querySelectorAll('select[data-day]').forEach(sel=>{
     sel.addEventListener('change', ()=>{
       const day = sel.dataset.day, period = parseInt(sel.dataset.period, 10);
@@ -1562,10 +1651,8 @@ function renderScheduleEditor(){
         ci.classList.remove('show'); ci.value='';
       }
       editorDraft[day][period] = value;
-      // El usuario tocó manualmente este periodo → deja de ser autofilled
       sel.dataset.autofilled = '';
 
-      // Autocompletar par si aplica
       const pair = PAIR_MAP[period];
       if(pair){
         const pairSel = scheduleEditorWrap.querySelector(`select[data-day="${day}"][data-period="${pair}"]`);
@@ -1573,10 +1660,7 @@ function renderScheduleEditor(){
         if(pairSel){
           const pairVal = editorDraft[day][pair] || '';
           const wasAutofilled = pairSel.dataset.autofilled === 'true';
-          const pairEmpty = !pairVal;
-          // Solo sobrescribir si destino está vacío o fue autocompletado antes
-          if(pairEmpty || wasAutofilled){
-            // Asignar valor del origen (mismo select o custom)
+          if(!pairVal || wasAutofilled){
             if(sel.value === '__custom__'){
               pairSel.value = '__custom__';
               pairInput.classList.add('show');
@@ -1594,14 +1678,12 @@ function renderScheduleEditor(){
     });
   });
 
-  // Cambios en inputs de "Personalizado": actualizar draft y autofilled del propio periodo
   scheduleEditorWrap.querySelectorAll('input[data-custom-day]').forEach(inp=>{
     inp.addEventListener('input', ()=>{
       const day = inp.dataset.customDay, period = parseInt(inp.dataset.customPeriod, 10);
       editorDraft[day][period] = inp.value.trim();
       const sel = scheduleEditorWrap.querySelector(`select[data-day="${day}"][data-period="${period}"]`);
       if(sel) sel.dataset.autofilled = '';
-      // Si es origen de un par, propagar al par si procede
       const pair = PAIR_MAP[period];
       if(pair){
         const pairSel = scheduleEditorWrap.querySelector(`select[data-day="${day}"][data-period="${pair}"]`);
@@ -1623,7 +1705,6 @@ function renderScheduleEditor(){
 }
 
 scheduleSaveBtn.addEventListener('click', ()=>{
-  // Normalizar: si un select está en __custom__, tomar el input
   scheduleEditorWrap.querySelectorAll('select[data-day]').forEach(sel=>{
     const d = sel.dataset.day, p = parseInt(sel.dataset.period, 10);
     if(sel.value === '__custom__'){
@@ -2313,7 +2394,6 @@ function openSettingsPopover(){
   settingsPopover.setAttribute('aria-hidden','false');
   settingsBtn.setAttribute('aria-expanded','true');
   updateNotifUI();
-  renderOrderList();
 }
 function closeSettingsPopover(){
   settingsOpen = false;
@@ -2335,12 +2415,117 @@ document.addEventListener('keydown', e=>{
   if(e.key === 'Escape' && settingsOpen) closeSettingsPopover();
 });
 
-/* ========== RESTABLECER ORDEN ========== */
-document.getElementById('resetOrderBtn').addEventListener('click', ()=>{
-  sectionOrder = [...DEFAULT_ORDER];
+/* ========== MODAL "ORDEN DE LOS TABLEROS" (Drag & Drop vertical) ========== */
+const orderModal = document.getElementById('orderModal');
+const orderRows = document.getElementById('orderRows');
+const openOrderModalBtn = document.getElementById('openOrderModalBtn');
+const orderResetBtn = document.getElementById('orderResetBtn');
+const orderCancelBtn = document.getElementById('orderCancelBtn');
+const orderDoneBtn = document.getElementById('orderDoneBtn');
+let orderDraft = null; // copia de trabajo
+
+function openOrderModal(){
+  orderDraft = [...sectionOrder];
+  renderOrderRows();
+  closeSettingsPopover();
+  orderModal.classList.add('open');
+}
+function closeOrderModal(){
+  orderModal.classList.remove('open');
+  orderDraft = null;
+}
+function renderOrderRows(){
+  orderRows.innerHTML = orderDraft.map(id=>`
+    <div class="order-row" data-id="${id}" tabindex="0">
+      <span class="grip" aria-hidden="true">⠿</span>
+      <span class="order-label">${escapeHtml(SECTION_LABELS[id] || id)}</span>
+    </div>
+  `).join('');
+  attachOrderDrag();
+}
+function attachOrderDrag(){
+  let dragEl = null, dragIndex = -1, startY = 0, currentY = 0;
+  const rows = Array.from(orderRows.querySelectorAll('.order-row'));
+
+  function onPointerDown(e){
+    const grip = e.target.closest('.grip');
+    if(!grip) return;
+    e.preventDefault();
+    dragEl = grip.closest('.order-row');
+    dragIndex = rows.indexOf(dragEl);
+    startY = e.clientY;
+    currentY = startY;
+    dragEl.classList.add('dragging');
+    dragEl.setPointerCapture && dragEl.setPointerCapture(e.pointerId);
+    window.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('pointercancel', onPointerUp);
+  }
+  function onPointerMove(e){
+    if(!dragEl) return;
+    currentY = e.clientY;
+    const dy = currentY - startY;
+    dragEl.style.transform = `translateY(${dy}px)`;
+    // Detectar hermano más cercano al centro del drag
+    const rect = dragEl.getBoundingClientRect();
+    const dragCenter = rect.top + rect.height/2;
+    let target = null;
+    rows.forEach(r=>{
+      if(r === dragEl) return;
+      const rr = r.getBoundingClientRect();
+      const center = rr.top + rr.height/2;
+      if(dragCenter > rr.top && dragCenter < rr.bottom) target = r;
+    });
+    if(target){
+      const targetIndex = rows.indexOf(target);
+      // Reordenar visualmente en DOM
+      if(targetIndex < dragIndex){
+        orderRows.insertBefore(dragEl, target);
+      } else {
+        orderRows.insertBefore(dragEl, target.nextSibling);
+      }
+      // Actualizar índice y resetear transform
+      dragIndex = Array.from(orderRows.children).indexOf(dragEl);
+      // Recalcular startY para que el transform no salte
+      const newRect = dragEl.getBoundingClientRect();
+      startY = currentY - (newRect.top - (target ? 0 : 0));
+      dragEl.style.transform = '';
+    }
+  }
+  function onPointerUp(){
+    if(!dragEl) return;
+    dragEl.classList.remove('dragging');
+    dragEl.style.transform = '';
+    dragEl = null; dragIndex = -1;
+    window.removeEventListener('pointermove', onPointerMove);
+    window.removeEventListener('pointerup', onPointerUp);
+    window.removeEventListener('pointercancel', onPointerUp);
+    // Reconstruir draft desde el DOM
+    orderDraft = Array.from(orderRows.querySelectorAll('.order-row')).map(r=>r.dataset.id);
+  }
+
+  rows.forEach(r=>{
+    const grip = r.querySelector('.grip');
+    grip.addEventListener('pointerdown', onPointerDown);
+  });
+}
+
+openOrderModalBtn.addEventListener('click', openOrderModal);
+orderCancelBtn.addEventListener('click', closeOrderModal);
+orderModal.addEventListener('click', e=>{ if(e.target===orderModal) closeOrderModal(); });
+orderResetBtn.addEventListener('click', ()=>{
+  orderDraft = [...DEFAULT_ORDER];
+  renderOrderRows();
+});
+orderDoneBtn.addEventListener('click', ()=>{
+  sectionOrder = [...orderDraft];
   saveOrder();
   applySectionOrder();
-  showToast('Orden restablecido', '↺');
+  closeOrderModal();
+  showToast('Orden actualizado', '↕');
+});
+document.addEventListener('keydown', e=>{
+  if(e.key === 'Escape' && orderModal.classList.contains('open')) closeOrderModal();
 });
 
 /* ========== RESTABLECER DE FÁBRICA ========== */
@@ -2354,19 +2539,16 @@ resetCancel.addEventListener('click', ()=>resetModal.classList.remove('open'));
 resetModal.addEventListener('click', e=>{ if(e.target===resetModal) resetModal.classList.remove('open'); });
 resetConfirm.addEventListener('click', ()=>{
   try{
-    // Borrar todas las claves propias de Study · Tareas
     Object.keys(localStorage).forEach(k=>{
       if(k === KEY || k === ORDER_KEY || k.startsWith('studyhub') || k.startsWith('study_tareas')) {
         localStorage.removeItem(k);
       }
     });
-    // También claves específicas conocidas
     localStorage.removeItem(KEY);
     localStorage.removeItem(ORDER_KEY);
     sessionStorage.clear();
   }catch{}
   resetModal.classList.remove('open');
-  // Recargar para reiniciar la app desde cero
   location.reload();
 });
 
@@ -2417,7 +2599,6 @@ function renderAll(){
 }
 renderAll();
 window.addEventListener('resize', ()=>renderStats());
-// También redibujar dona cuando cambie el tamaño del contenedor (rotación, etc.)
 if('ResizeObserver' in window){
   const box = document.querySelector('.donut-canvas-box');
   if(box){
