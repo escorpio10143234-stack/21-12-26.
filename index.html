@@ -213,13 +213,8 @@
     padding:4px 6px;border-radius:8px;
   }
   .order-row .grip:hover{background:var(--panel);color:var(--text)}
-  .order-row.dragging{
-    opacity:.35;
-    border-color:var(--accent);
-  }
-  .order-row.placeholder{
-    visibility:hidden;
-  }
+  .order-row.dragging{opacity:.35;border-color:var(--accent)}
+  .order-row.placeholder{visibility:hidden}
   .order-ghost{
     position:fixed;left:0;top:0;z-index:700;pointer-events:none;
     display:flex;align-items:center;gap:10px;
@@ -227,8 +222,7 @@
     background:var(--panel);border:1px solid var(--accent);
     box-shadow:0 12px 30px rgba(0,0,0,.4), 0 0 0 2px rgba(124,92,255,.25);
     font-size:14px;font-weight:600;color:var(--text);
-    user-select:none;-webkit-user-select:none;
-    will-change:transform;
+    user-select:none;-webkit-user-select:none;will-change:transform;
   }
   .order-ghost .grip{font-size:16px;color:var(--muted);padding:4px 6px}
   .order-modal .modal-actions{margin-top:14px}
@@ -251,6 +245,42 @@
     background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path d='M2 4l4 4 4-4' stroke='%236b7190' stroke-width='1.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>");
   }
   textarea{resize:vertical;min-height:56px}
+
+  /* ===== Interruptor "Para esta semana" ===== */
+  .week-toggle-row{
+    display:flex;flex-direction:column;gap:6px;margin-top:4px;
+    grid-column:1/-1;
+    padding:10px 12px;border-radius:12px;
+    background:var(--bg);border:1px solid var(--border);
+  }
+  .week-toggle-row .wt-line{display:flex;align-items:center;gap:10px;min-width:0}
+  .week-toggle{
+    position:relative;flex:0 0 auto;
+    width:46px;height:26px;border-radius:999px;
+    background:rgba(255,255,255,.14);
+    border:1px solid rgba(255,255,255,.18);
+    cursor:pointer;transition:background .2s ease, border-color .2s ease;
+    padding:0;
+  }
+  [data-theme="light"] .week-toggle{background:rgba(0,0,0,.08);border-color:rgba(0,0,0,.12)}
+  .week-toggle .wt-knob{
+    position:absolute;top:2px;left:2px;
+    width:20px;height:20px;border-radius:50%;
+    background:#ffffff;
+    box-shadow:0 2px 6px rgba(0,0,0,.35);
+    transition:transform .2s ease;
+  }
+  .week-toggle.on{
+    background:linear-gradient(135deg, #7c5cff 0%, #22d3ee 100%);
+    border-color:transparent;
+  }
+  .week-toggle.on .wt-knob{transform:translateX(20px)}
+  .week-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .week-toggle-label{font-size:12px;font-weight:600;color:var(--text);min-width:0;
+                     white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .week-toggle-preview{font-size:11px;color:var(--muted);min-width:0;line-height:1.35}
+  .week-toggle-preview.ok{color:var(--accent)}
+  .week-toggle-preview.warn{color:var(--warn)}
 
   /* ===== Banner de recordatorios ===== */
   .reminder-banner{
@@ -303,7 +333,7 @@
   /* ===== Formulario ===== */
   .task-form-panel{overflow:hidden;max-height:0;opacity:0;
     transition:max-height .35s ease, opacity .25s ease, margin .25s ease;margin:0;}
-  .task-form-panel.open{max-height:900px;opacity:1;margin-bottom:4px}
+  .task-form-panel.open{max-height:1200px;opacity:1;margin-bottom:4px}
   .task-form{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .task-form .full{grid-column:1/-1}
   .task-form label{display:flex;flex-direction:column;font-size:11px;color:var(--muted);gap:4px;min-width:0}
@@ -444,36 +474,26 @@
   .schedule-head h2{margin:0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .schedule-head .actions{display:flex;gap:6px;flex:0 0 auto}
   .schedule-head .actions button{font-size:12px;padding:6px 10px}
-
   .schedule-tabs{
     display:flex;gap:6px;margin-bottom:12px;
-    overflow-x:auto;overflow-y:hidden;
-    padding-bottom:4px;
-    -webkit-overflow-scrolling:touch;
-    scrollbar-width:thin;
+    overflow-x:auto;overflow-y:hidden;padding-bottom:4px;
+    -webkit-overflow-scrolling:touch;scrollbar-width:thin;
   }
   .schedule-tabs::-webkit-scrollbar{height:6px}
   .schedule-tabs::-webkit-scrollbar-thumb{background:var(--border);border-radius:999px}
   .schedule-tab{
-    flex:0 0 auto;
-    padding:6px 12px;border-radius:999px;
+    flex:0 0 auto;padding:6px 12px;border-radius:999px;
     font-size:12px;font-weight:700;letter-spacing:.4px;
     background:var(--bg);border:1px solid var(--border);color:var(--muted);
     white-space:nowrap;cursor:pointer;
     transition:background .15s, color .15s, border-color .15s;
   }
   .schedule-tab:hover{border-color:var(--accent);color:var(--text)}
-  .schedule-tab.active{
-    background:var(--accent);border-color:var(--accent);color:#fff;
-  }
-  .schedule-tab .today-dot{
-    display:inline-block;width:6px;height:6px;border-radius:50%;
-    background:var(--accent2);margin-left:6px;vertical-align:middle;
-  }
+  .schedule-tab.active{background:var(--accent);border-color:var(--accent);color:#fff}
+  .schedule-tab .today-dot{display:inline-block;width:6px;height:6px;border-radius:50%;
+    background:var(--accent2);margin-left:6px;vertical-align:middle}
 
-  .schedule-active-day{
-    background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:10px;
-  }
+  .schedule-active-day{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:10px}
   .schedule-active-head{
     display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;
     margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid var(--border);
@@ -492,8 +512,7 @@
   .schedule-row .s.empty{color:var(--muted);font-style:italic;font-size:11px}
   .schedule-recess{
     display:flex;align-items:center;justify-content:center;gap:8px;
-    margin:2px 0;
-    min-height:30px;padding:4px 8px;border-radius:999px;
+    margin:2px 0;min-height:30px;padding:4px 8px;border-radius:999px;
     background:linear-gradient(90deg, transparent, rgba(124,92,255,.18), transparent);
     border:1px solid rgba(124,92,255,.25);
     color:var(--muted);font-size:clamp(0.72rem,2.8vw,0.85rem);
@@ -502,7 +521,6 @@
   }
   [data-theme="light"] .schedule-recess{background:linear-gradient(90deg, transparent, rgba(91,61,245,.12), transparent)}
 
-  /* Editor del horario (móvil-friendly) */
   .schedule-editor{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}
   .schedule-editor th, .schedule-editor td{
     border:1px solid var(--border);padding:4px;text-align:center;vertical-align:middle;min-width:0;
@@ -864,6 +882,20 @@
             </div>
           </label>
 
+          <!-- Interruptor "Para esta semana" -->
+          <div class="week-toggle-row">
+            <div class="wt-line">
+              <button type="button" class="week-toggle" id="taskWeekToggle"
+                      role="switch" aria-checked="false" aria-label="Para esta semana según horario">
+                <span class="wt-knob"></span>
+              </button>
+              <span class="week-toggle-label">Para esta semana (según horario)</span>
+            </div>
+            <div class="week-toggle-preview" id="taskWeekPreview">
+              Actívalo para asignar la próxima fecha según tu horario.
+            </div>
+          </div>
+
           <div class="actions">
             <button type="button" id="cancelTaskBtn">Cancelar</button>
             <button type="submit" class="primary">+ Añadir</button>
@@ -1014,6 +1046,20 @@
           </div>
         </label>
 
+        <!-- Interruptor "Para esta semana" -->
+        <div class="week-toggle-row">
+          <div class="wt-line">
+            <button type="button" class="week-toggle" id="editWeekToggle"
+                    role="switch" aria-checked="false" aria-label="Para esta semana según horario">
+              <span class="wt-knob"></span>
+            </button>
+            <span class="week-toggle-label">Para esta semana (según horario)</span>
+          </div>
+          <div class="week-toggle-preview" id="editWeekPreview">
+            Actívalo para asignar la próxima fecha según tu horario.
+          </div>
+        </div>
+
         <label class="full">Estado / Columna
           <select id="editStatus">
             <option value="todo">Pendiente</option>
@@ -1117,7 +1163,7 @@ const DEFAULT = {
 };
 let state = load();
 let sectionOrder = loadOrder();
-let activeScheduleDay = null; // índice 0..4
+let activeScheduleDay = null;
 
 function load(){
   try{
@@ -1159,6 +1205,8 @@ function migrateTask(t){
 /* ========== CONSTANTES ========== */
 const DAYS = ['Lunes','Martes','Miércoles','Jueves','Viernes'];
 const DAYS_SHORT = ['Lun','Mar','Mié','Jue','Vie'];
+const DAYS_DATE_SHORT = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+const MONTHS_SHORT = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 const PERIODS = [1,2,3,4,5,6,7];
 const RECESS_AFTER = [2,4];
 const SUBJECT_OPTIONS = ['Matemáticas','Literatura','C. Sociales','Biología','Física','Química',
@@ -1204,12 +1252,78 @@ function daysDiffFromToday(dateObj){
   return Math.round((d - today) / (24*60*60*1000));
 }
 
-/* ========== ORDEN DE SECCIONES (CSS order) ========== */
+/* ========== ORDEN DE SECCIONES ========== */
 function applySectionOrder(){
   sectionOrder.forEach((id, idx)=>{
     const el = document.getElementById(id);
     if(el) el.style.order = String(idx + 1);
   });
+}
+
+/* ========== CÁLCULO PRÓXIMA FECHA SEGÚN HORARIO ========== */
+function todayLocalIdx(){
+  const jsDay = new Date().getDay(); // 0=Dom,1=Lun,...6=Sáb
+  if(jsDay === 0 || jsDay === 6) return -1;
+  return jsDay - 1;
+}
+function searchOrder(){
+  const today = todayLocalIdx();
+  if(today === -1) return [0,1,2,3,4];
+  const out = [];
+  for(let i=1;i<=5;i++) out.push((today + i) % 5);
+  return out;
+}
+function nextClassForSubject(subject){
+  if(!state.schedule || !subject) return { found:false, dayName:'', dayIdx:-1, period:99, rank:99 };
+  const s = state.schedule;
+  const order = searchOrder();
+  for(let rank=0; rank<order.length; rank++){
+    const dayIdx = order[rank];
+    const dayName = DAYS[dayIdx];
+    const dayMap = s[dayName];
+    if(!dayMap) continue;
+    let bestP = Infinity;
+    for(const p of PERIODS){
+      if(dayMap[p] === subject && p < bestP) bestP = p;
+    }
+    if(bestP !== Infinity) return { found:true, dayName, dayIdx, period:bestP, rank };
+  }
+  return { found:false, dayName:'', dayIdx:-1, period:99, rank:99 };
+}
+
+/**
+ * Devuelve la próxima fecha real (YYYY-MM-DD) en que toca la materia,
+ * según el horario semanal. Si hoy es ese día, lo cuenta como próxima ocurrencia.
+ * Devuelve null si no se encuentra en el horario.
+ */
+function nextDateForSubject(subject){
+  const info = nextClassForSubject(subject);
+  if(!info.found) return null;
+  // Calcular fecha real del próximo día con esa materia
+  const today = new Date(); today.setHours(0,0,0,0);
+  const jsDay = today.getDay(); // 0=Dom..6=Sáb
+  // Días hasta el próximo weekday objetivo (0=Lun..4=Vie)
+  let targetJsDay = info.dayIdx + 1; // L=1..V=5
+  let diff = (targetJsDay - jsDay + 7) % 7;
+  if(diff === 0) diff = 0; // hoy cuenta como próxima ocurrencia
+  const result = new Date(today);
+  result.setDate(result.getDate() + diff);
+  return dateToLocalStr(result);
+}
+function formatFriendlyDate(dateStr){
+  if(!dateStr) return '';
+  const parts = dateStr.split('-').map(n=>parseInt(n,10));
+  const d = new Date(parts[0], parts[1]-1, parts[2]);
+  const wd = DAYS_DATE_SHORT[d.getDay()];
+  const mon = MONTHS_SHORT[d.getMonth()];
+  return `${wd} ${d.getDate()} de ${mon}`;
+}
+function dueDateFromStr(dateStr){
+  // YYYY-MM-DD → {day, month, year:27} o null
+  if(!dateStr) return null;
+  const parts = dateStr.split('-').map(n=>parseInt(n,10));
+  if(parts.length !== 3) return null;
+  return { day:parts[2], month:parts[1], year:parts[0] - 2000 };
 }
 
 /* ========== RECORDATORIOS ========== */
@@ -1426,36 +1540,7 @@ function sendDailyNotifications(){
   if(sent > 0){ save(); }
 }
 
-/* ========== PRÓXIMO DÍA SEGÚN HORARIO ========== */
-function todayLocalIdx(){
-  const jsDay = new Date().getDay();
-  if(jsDay === 0 || jsDay === 6) return -1;
-  return jsDay - 1;
-}
-function searchOrder(){
-  const today = todayLocalIdx();
-  if(today === -1) return [0,1,2,3,4];
-  const out = [];
-  for(let i=1;i<=5;i++) out.push((today + i) % 5);
-  return out;
-}
-function nextClassForSubject(subject){
-  if(!state.schedule || !subject) return { found:false, dayName:'', dayIdx:-1, period:99, rank:99 };
-  const s = state.schedule;
-  const order = searchOrder();
-  for(let rank=0; rank<order.length; rank++){
-    const dayIdx = order[rank];
-    const dayName = DAYS[dayIdx];
-    const dayMap = s[dayName];
-    if(!dayMap) continue;
-    let bestP = Infinity;
-    for(const p of PERIODS){
-      if(dayMap[p] === subject && p < bestP) bestP = p;
-    }
-    if(bestP !== Infinity) return { found:true, dayName, dayIdx, period:bestP, rank };
-  }
-  return { found:false, dayName:'', dayIdx:-1, period:99, rank:99 };
-}
+/* ========== ORDEN / PRÓXIMO DÍA / SORT ========== */
 function dueTimestamp(task){
   const d = taskDueDateObj(task);
   return d ? d.getTime() : Infinity;
@@ -1507,23 +1592,21 @@ function ensureScheduleShape(s){
   return out;
 }
 function defaultDayIdx(){
-  const jsDay = new Date().getDay(); // 0=Dom,1=Lun,...6=Sáb
-  if(jsDay >= 1 && jsDay <= 5) return jsDay - 1; // 0..4
-  return 0; // fin de semana → Lunes
+  const jsDay = new Date().getDay();
+  if(jsDay >= 1 && jsDay <= 5) return jsDay - 1;
+  return 0;
 }
 function ensureActiveDay(){
   if(activeScheduleDay === null || activeScheduleDay === undefined){
     activeScheduleDay = defaultDayIdx();
   }
 }
-
 function renderScheduleView(){
   if(!state.schedule){ schedulePanel.style.display='none'; return; }
   schedulePanel.style.display='';
   const s = ensureScheduleShape(state.schedule);
   ensureActiveDay();
 
-  // Pestañas
   scheduleTabs.innerHTML = DAYS_SHORT.map((label, idx)=>{
     const isToday = defaultDayIdx() === idx;
     return `<button type="button" class="schedule-tab ${idx===activeScheduleDay?'active':''}"
@@ -1538,7 +1621,6 @@ function renderScheduleView(){
     });
   });
 
-  // Día activo
   const d = DAYS[activeScheduleDay];
   const dayMap = s[d];
   const subjects = PERIODS.map(p=>dayMap[p]).filter(Boolean);
@@ -1578,7 +1660,6 @@ function openScheduleEditor(mode){
 function closeScheduleModal(){ scheduleModal.classList.remove('open'); editorDraft=null; }
 scheduleCancelBtn.addEventListener('click', closeScheduleModal);
 
-/* ===== Editor con autocompletado de pares y Recreo visible ===== */
 function renderScheduleEditor(){
   let html = '<table class="schedule-editor"><thead><tr><th>#</th>';
   DAYS.forEach(d=> html += `<th>${d}</th>`);
@@ -1695,6 +1776,8 @@ scheduleSaveBtn.addEventListener('click', ()=>{
   save();
   closeScheduleModal();
   renderAll();
+  // Recalcular vista previa si el toggle está ON
+  refreshAllWeekPreviews();
   showToast(editorMode==='onboarding'?'Horario guardado':'Horario actualizado', '📅');
 });
 document.getElementById('editScheduleBtn').addEventListener('click', ()=>openScheduleEditor('edit'));
@@ -1702,9 +1785,161 @@ document.getElementById('clearScheduleBtn').addEventListener('click', ()=>{
   if(!state.schedule) return;
   if(confirm('¿Limpiar todo el horario semanal? Esta acción no se puede deshacer.')){
     state.schedule = null; save(); renderAll();
+    refreshAllWeekPreviews();
     showToast('Horario limpiado', '🧹');
   }
 });
+
+/* ========== INTERRUPTOR "PARA ESTA SEMANA" (Nueva tarea / Editar) ========== */
+/**
+ * Configura un toggle "Para esta semana" para un formulario concreto.
+ * opts: { toggleEl, previewEl, subjectSelect, customInput, dayInput, monthInput }
+ */
+function setupWeekToggle(opts){
+  const { toggleEl, previewEl, subjectSelect, customInput, dayInput, monthInput } = opts;
+  if(!toggleEl) return null;
+
+  function getSelectedSubject(){
+    const val = subjectSelect.value;
+    if(val === '__custom__') return (customInput.value || '').trim();
+    return val;
+  }
+
+  function computeDateStr(){
+    const subject = getSelectedSubject();
+    if(!subject) return null;
+    return nextDateForSubject(subject);
+  }
+
+  function setPreview(dateStr, subject){
+    if(!subject){
+      previewEl.className = 'week-toggle-preview';
+      previewEl.textContent = 'Actívalo para asignar la próxima fecha según tu horario.';
+      return;
+    }
+    if(dateStr){
+      previewEl.className = 'week-toggle-preview ok';
+      previewEl.textContent = `Se marcará en el calendario el: ${formatFriendlyDate(dateStr)}`;
+    } else {
+      previewEl.className = 'week-toggle-preview warn';
+      previewEl.textContent = 'Esa materia aún no está en el horario semanal.';
+    }
+  }
+
+  function applyCalculatedDate(){
+    const subject = getSelectedSubject();
+    const dateStr = computeDateStr();
+    if(dateStr){
+      const parts = dateStr.split('-');
+      dayInput.value = parts[2];
+      monthInput.value = parts[1];
+    } else {
+      dayInput.value = '';
+      monthInput.value = '';
+    }
+    setPreview(dateStr, subject);
+  }
+
+  function turnOn(){
+    toggleEl.classList.add('on');
+    toggleEl.setAttribute('aria-checked','true');
+    applyCalculatedDate();
+  }
+  function turnOff(){
+    toggleEl.classList.remove('on');
+    toggleEl.setAttribute('aria-checked','false');
+    // No borrar la fecha automáticamente si el usuario había activado: solo actualiza preview
+    const subject = getSelectedSubject();
+    setPreview(null, subject);
+  }
+  function isOn(){ return toggleEl.classList.contains('on'); }
+
+  toggleEl.addEventListener('click', ()=>{
+    if(isOn()) turnOff(); else turnOn();
+  });
+  toggleEl.addEventListener('keydown', e=>{
+    if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); toggleEl.click(); }
+  });
+
+  // Cambios de materia: si el toggle está ON, recalcular
+  subjectSelect.addEventListener('change', ()=>{
+    if(isOn()) applyCalculatedDate();
+    else setPreview(null, getSelectedSubject());
+  });
+  if(customInput){
+    customInput.addEventListener('input', ()=>{
+      if(isOn()) applyCalculatedDate();
+      else setPreview(null, getSelectedSubject());
+    });
+  }
+
+  // Edición manual de fecha: apaga el toggle si la fecha deja de coincidir con la calculada
+  function onManualDateChange(){
+    if(!isOn()) return;
+    const dStr = (dayInput.value || '').trim();
+    const mStr = (monthInput.value || '').trim();
+    if(!dStr && !mStr){
+      // El usuario borró la fecha → apagar toggle para respetar la elección
+      turnOff();
+      return;
+    }
+    const calc = computeDateStr();
+    if(!calc){
+      // Materia sin horario → apagar toggle (el usuario decidió manual)
+      turnOff();
+      return;
+    }
+    const parts = calc.split('-');
+    const sameDay = parseInt(dStr,10) === parseInt(parts[2],10);
+    const sameMonth = parseInt(mStr,10) === parseInt(parts[1],10);
+    if(!(sameDay && sameMonth)){
+      // Fecha distinta a la calculada → apagar toggle
+      turnOff();
+    }
+  }
+  dayInput.addEventListener('input', onManualDateChange);
+  monthInput.addEventListener('input', onManualDateChange);
+
+  // API para que el submit sepa si está en ON y obtenga la fecha automática
+  return {
+    isOn,
+    getSelectedSubject,
+    computeDateStr,
+    turnOff,
+    refresh(){
+      if(isOn()){
+        applyCalculatedDate();
+      } else {
+        setPreview(null, getSelectedSubject());
+      }
+    }
+  };
+}
+
+// Nueva tarea
+const taskWeekCtl = setupWeekToggle({
+  toggleEl: document.getElementById('taskWeekToggle'),
+  previewEl: document.getElementById('taskWeekPreview'),
+  subjectSelect: document.getElementById('taskSubject'),
+  customInput: document.getElementById('taskCustomSubject'),
+  dayInput: document.getElementById('taskDay'),
+  monthInput: document.getElementById('taskMonth')
+});
+
+// Editar tarea
+const editWeekCtl = setupWeekToggle({
+  toggleEl: document.getElementById('editWeekToggle'),
+  previewEl: document.getElementById('editWeekPreview'),
+  subjectSelect: document.getElementById('editSubject'),
+  customInput: document.getElementById('editCustomSubject'),
+  dayInput: document.getElementById('editDay'),
+  monthInput: document.getElementById('editMonth')
+});
+
+function refreshAllWeekPreviews(){
+  if(taskWeekCtl) taskWeekCtl.refresh();
+  if(editWeekCtl) editWeekCtl.refresh();
+}
 
 /* ========== PANEL DEL FORMULARIO ========== */
 const addTaskToggle = document.getElementById('addTaskToggle');
@@ -1720,6 +1955,8 @@ function openTaskForm(dateObj){
     document.getElementById('taskDay').value = String(dateObj.getDate()).padStart(2,'0');
     document.getElementById('taskMonth').value = String(dateObj.getMonth()+1).padStart(2,'0');
   }
+  // Refrescar preview del toggle al abrir
+  if(taskWeekCtl) taskWeekCtl.refresh();
   setTimeout(()=>document.getElementById('taskTitle').focus(), 200);
 }
 function closeTaskForm(){
@@ -1736,6 +1973,8 @@ cancelTaskBtn.addEventListener('click', ()=>{
   document.getElementById('taskForm').reset();
   document.getElementById('customSubjectLabel').style.display='none';
   document.getElementById('taskCustomSubject').value='';
+  if(taskWeekCtl) taskWeekCtl.turnOff();
+  if(taskWeekCtl) taskWeekCtl.refresh();
 });
 
 /* ========== FORMULARIO NUEVA TAREA ========== */
@@ -1760,15 +1999,28 @@ taskForm.addEventListener('submit', e=>{
   const desc = document.getElementById('taskDesc').value.trim();
   if(!desc){ showToast('Añade una descripción', '⚠️'); return; }
   const type = document.getElementById('taskType').value || 'tarea';
-  const dayStr = document.getElementById('taskDay').value.trim();
-  const monthStr = document.getElementById('taskMonth').value.trim();
+
+  // Fecha: si toggle ON, usar la fecha calculada; si OFF, usar lo que haya manual o null
   let dueDate = null;
-  if(dayStr || monthStr){
-    if(!dayStr || !monthStr){ showToast('Completa día y mes de la fecha (o déjala vacía)', '⚠️'); return; }
-    const v = validateDate(dayStr, monthStr);
-    if(!v.ok){ showToast(v.msg, '⚠️'); return; }
-    dueDate = { day:v.day, month:v.month, year:27 };
+  if(taskWeekCtl && taskWeekCtl.isOn()){
+    const calc = taskWeekCtl.computeDateStr();
+    if(calc){
+      dueDate = dueDateFromStr(calc);
+    } else {
+      showToast('Esa materia no está en el horario semanal', '⚠️');
+      return;
+    }
+  } else {
+    const dayStr = document.getElementById('taskDay').value.trim();
+    const monthStr = document.getElementById('taskMonth').value.trim();
+    if(dayStr || monthStr){
+      if(!dayStr || !monthStr){ showToast('Completa día y mes de la fecha (o déjala vacía)', '⚠️'); return; }
+      const v = validateDate(dayStr, monthStr);
+      if(!v.ok){ showToast(v.msg, '⚠️'); return; }
+      dueDate = { day:v.day, month:v.month, year:27 };
+    }
   }
+
   state.tasks.push({
     id: uid(), title, subject, description: desc, type, dueDate,
     status:'todo', createdAt:Date.now(), completedAt:null
@@ -1777,9 +2029,10 @@ taskForm.addEventListener('submit', e=>{
   subjectSelect.value = '';
   customSubjectLabel.style.display = 'none';
   customSubjectInput.value = '';
+  if(taskWeekCtl) taskWeekCtl.turnOff();
   closeTaskForm();
   save();
-  renderAll();
+  renderAll(); // refresca calendario y recordatorios
   showToast('Tarea añadida', '✅');
 });
 
@@ -2038,6 +2291,23 @@ function openEditModal(id){
     document.getElementById('editDay').value = String(t.dueDate.day).padStart(2,'0');
     document.getElementById('editMonth').value = String(t.dueDate.month).padStart(2,'0');
   } else { document.getElementById('editDay').value=''; document.getElementById('editMonth').value=''; }
+  // Estado inicial del toggle en edición: apagado, salvo que la fecha coincida con la próxima del horario
+  if(editWeekCtl){
+    editWeekCtl.turnOff();
+    const calc = editWeekCtl.computeDateStr();
+    const dStr = document.getElementById('editDay').value.trim();
+    const mStr = document.getElementById('editMonth').value.trim();
+    if(calc && dStr && mStr){
+      const parts = calc.split('-');
+      if(parseInt(dStr,10) === parseInt(parts[2],10) &&
+         parseInt(mStr,10) === parseInt(parts[1],10)){
+        // Fecha coincide con la calculada: encender toggle
+        const tg = document.getElementById('editWeekToggle');
+        tg.classList.add('on'); tg.setAttribute('aria-checked','true');
+      }
+    }
+    editWeekCtl.refresh();
+  }
   editModal.classList.add('open');
   document.getElementById('editTitleInput').focus();
 }
@@ -2057,15 +2327,27 @@ editForm.addEventListener('submit', e=>{
   if(!subject){ showToast('Selecciona una materia', '⚠️'); return; }
   const title = document.getElementById('editTitleInput').value.trim();
   if(!title){ showToast('Falta el nombre de la tarea', '⚠️'); return; }
-  const dayStr = document.getElementById('editDay').value.trim();
-  const monthStr = document.getElementById('editMonth').value.trim();
+
   let dueDate = null;
-  if(dayStr || monthStr){
-    if(!dayStr || !monthStr){ showToast('Completa día y mes (o deja la fecha vacía)', '⚠️'); return; }
-    const v = validateDate(dayStr, monthStr);
-    if(!v.ok){ showToast(v.msg, '⚠️'); return; }
-    dueDate = { day:v.day, month:v.month, year:27 };
+  if(editWeekCtl && editWeekCtl.isOn()){
+    const calc = editWeekCtl.computeDateStr();
+    if(calc){
+      dueDate = dueDateFromStr(calc);
+    } else {
+      showToast('Esa materia no está en el horario semanal', '⚠️');
+      return;
+    }
+  } else {
+    const dayStr = document.getElementById('editDay').value.trim();
+    const monthStr = document.getElementById('editMonth').value.trim();
+    if(dayStr || monthStr){
+      if(!dayStr || !monthStr){ showToast('Completa día y mes (o deja la fecha vacía)', '⚠️'); return; }
+      const v = validateDate(dayStr, monthStr);
+      if(!v.ok){ showToast(v.msg, '⚠️'); return; }
+      dueDate = { day:v.day, month:v.month, year:27 };
+    }
   }
+
   t.title = title;
   t.subject = subject;
   t.description = document.getElementById('editDesc').value.trim();
@@ -2078,6 +2360,7 @@ editForm.addEventListener('submit', e=>{
     if(t.status!=='done') t.completedAt = null;
   }
   save();
+  if(editWeekCtl) editWeekCtl.turnOff();
   closeEditModal();
   renderAll();
   showToast('Tarea actualizada', '✏️');
@@ -2392,7 +2675,7 @@ document.addEventListener('keydown', e=>{
   if(e.key === 'Escape' && settingsOpen) closeSettingsPopover();
 });
 
-/* ========== MODAL "ORDEN DE LOS TABLEROS" (Pointer Events + Ghost + Placeholder) ========== */
+/* ========== MODAL "ORDEN DE LOS TABLEROS" ========== */
 const orderModal = document.getElementById('orderModal');
 const orderRows = document.getElementById('orderRows');
 const openOrderModalBtn = document.getElementById('openOrderModalBtn');
@@ -2400,12 +2683,11 @@ const orderResetBtn = document.getElementById('orderResetBtn');
 const orderCancelBtn = document.getElementById('orderCancelBtn');
 const orderDoneBtn = document.getElementById('orderDoneBtn');
 let orderDraft = null;
+let dragState = null;
 
 function openOrderModal(){
-  // Siempre renderizar las 4 secciones en el orden guardado (o default si faltara)
   orderDraft = (Array.isArray(sectionOrder) && sectionOrder.length === 4)
-    ? [...sectionOrder]
-    : [...DEFAULT_ORDER];
+    ? [...sectionOrder] : [...DEFAULT_ORDER];
   renderOrderRows();
   closeSettingsPopover();
   orderModal.classList.add('open');
@@ -2424,9 +2706,6 @@ function renderOrderRows(){
   `).join('');
   attachOrderDrag();
 }
-
-let dragState = null;
-
 function cleanupDragArtifacts(){
   if(!dragState) return;
   const { ghost, placeholder, pointerMove, pointerUp } = dragState;
@@ -2438,7 +2717,6 @@ function cleanupDragArtifacts(){
   document.body.classList.remove('dragging-order');
   dragState = null;
 }
-
 function attachOrderDrag(){
   orderRows.querySelectorAll('.order-row').forEach(row=>{
     const grip = row.querySelector('.grip');
@@ -2450,16 +2728,12 @@ function attachOrderDrag(){
     });
   });
 }
-
 function startOrderDrag(row, downEvent){
   cleanupDragArtifacts();
-
-  const rowsBefore = Array.from(orderRows.children);
   const startRect = row.getBoundingClientRect();
   const offsetY = downEvent.clientY - startRect.top;
   const rowHeight = startRect.height;
 
-  // Placeholder (hueco) que ocupa el lugar actual de la fila
   const placeholder = document.createElement('div');
   placeholder.className = 'order-row placeholder';
   placeholder.style.height = rowHeight + 'px';
@@ -2469,11 +2743,9 @@ function startOrderDrag(row, downEvent){
   placeholder.style.borderRadius = '12px';
   placeholder.style.flex = '0 0 auto';
 
-  // Ocultar la fila original y colocar el placeholder en su lugar
   row.style.display = 'none';
   orderRows.insertBefore(placeholder, row);
 
-  // Ghost flotante
   const ghost = document.createElement('div');
   ghost.className = 'order-ghost';
   ghost.innerHTML = `<span class="grip" aria-hidden="true">⠿</span>
@@ -2481,7 +2753,6 @@ function startOrderDrag(row, downEvent){
   ghost.style.width = startRect.width + 'px';
   ghost.style.height = startRect.height + 'px';
   document.body.appendChild(ghost);
-
   document.body.classList.add('dragging-order');
 
   function positionGhost(clientY){
@@ -2492,7 +2763,6 @@ function startOrderDrag(row, downEvent){
 
   function onPointerMove(e){
     positionGhost(e.clientY);
-    // Determinar fila destino comparando el centro del ghost con los centros de las filas visibles
     const ghostRect = ghost.getBoundingClientRect();
     const ghostCenter = ghostRect.top + ghostRect.height/2;
     const candidates = Array.from(orderRows.children).filter(el=> el !== placeholder);
@@ -2505,12 +2775,10 @@ function startOrderDrag(row, downEvent){
     if(target){
       if(placeholder.nextSibling !== target) orderRows.insertBefore(placeholder, target);
     } else {
-      // Al final
       if(orderRows.lastChild !== placeholder) orderRows.appendChild(placeholder);
     }
   }
   function onPointerUp(){
-    // Restaurar la fila original en la posición del placeholder
     orderRows.insertBefore(row, placeholder);
     placeholder.parentNode.removeChild(placeholder);
     row.style.display = '';
@@ -2519,14 +2787,11 @@ function startOrderDrag(row, downEvent){
     document.removeEventListener('pointermove', onPointerMove);
     document.removeEventListener('pointerup', onPointerUp);
     document.removeEventListener('pointercancel', onPointerUp);
-    // Reconstruir orderDraft desde el DOM
     orderDraft = Array.from(orderRows.querySelectorAll('.order-row')).map(r=>r.dataset.id);
     dragState = null;
   }
 
-  dragState = {
-    ghost, placeholder, pointerMove: onPointerMove, pointerUp: onPointerUp
-  };
+  dragState = { ghost, placeholder, pointerMove: onPointerMove, pointerUp: onPointerUp };
   document.addEventListener('pointermove', onPointerMove);
   document.addEventListener('pointerup', onPointerUp);
   document.addEventListener('pointercancel', onPointerUp);
@@ -2549,9 +2814,7 @@ orderDoneBtn.addEventListener('click', ()=>{
   showToast('Orden actualizado', '↕');
 });
 document.addEventListener('keydown', e=>{
-  if(e.key === 'Escape' && orderModal.classList.contains('open')){
-    closeOrderModal();
-  }
+  if(e.key === 'Escape' && orderModal.classList.contains('open')) closeOrderModal();
 });
 
 /* ========== RESTABLECER DE FÁBRICA ========== */
