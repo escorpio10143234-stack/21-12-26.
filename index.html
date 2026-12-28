@@ -23,8 +23,10 @@
     --ev-text:#0b1020;
   }
   *{box-sizing:border-box}
+  html,body{overflow-x:hidden;max-width:100%}
   body{margin:0;font-family:system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);transition:.2s}
   body.splash-active{overflow:hidden}
+  img,svg{max-width:100%}
 
   /* ===== Splash ===== */
   #splash{
@@ -67,11 +69,16 @@
     }
   }
 
-  header{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid var(--border);background:var(--panel);gap:10px;flex-wrap:wrap}
-  h1{font-size:18px;margin:0;letter-spacing:.3px}
-  .header-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  header{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:14px 20px;border-bottom:1px solid var(--border);background:var(--panel);
+    gap:10px;flex-wrap:nowrap;
+  }
+  h1{font-size:18px;margin:0;letter-spacing:.3px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .header-actions{display:flex;gap:8px;align-items:center;flex-wrap:nowrap;min-width:0}
   button{cursor:pointer;border:1px solid var(--border);background:var(--panel);color:var(--text);
-         padding:8px 14px;border-radius:10px;font-size:14px;transition:.15s}
+         padding:8px 14px;border-radius:10px;font-size:14px;transition:.15s;
+         white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
   button:hover{border-color:var(--accent)}
   button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   .primary{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -82,6 +89,97 @@
   .panel{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
   .panel h2{font-size:14px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin:0 0 12px}
   .panel .sub{font-size:11px;color:var(--muted);text-transform:none;letter-spacing:0;margin-left:6px}
+
+  /* ===== Botón de Ajustes (squircle glass + engranaje) ===== */
+  .settings-btn{
+    position:relative;width:48px;height:48px;flex:0 0 48px;
+    border-radius:20px;
+    background:linear-gradient(135deg, rgba(60,66,110,.85), rgba(22,24,40,.85));
+    border:1px solid rgba(140,150,255,.35);
+    box-shadow:0 8px 24px rgba(0,0,0,.35),
+               inset 0 1px 0 rgba(255,255,255,.12),
+               0 0 0 1px rgba(124,92,255,.15);
+    display:flex;align-items:center;justify-content:center;
+    padding:0;overflow:visible;
+    transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+  }
+  .settings-btn svg{width:26px;height:26px;display:block;
+    filter:drop-shadow(0 2px 6px rgba(0,140,255,.55));transition:transform .35s cubic-bezier(.2,.8,.3,1.2)}
+  .settings-btn:hover,.settings-btn:focus-visible{
+    transform:translateY(-1px);
+    border-color:rgba(160,180,255,.55);
+    box-shadow:0 12px 30px rgba(0,0,0,.4),
+               inset 0 1px 0 rgba(255,255,255,.16),
+               0 0 22px rgba(124,92,255,.35);
+  }
+  .settings-btn:hover svg,.settings-btn:focus-visible svg{transform:rotate(40deg)}
+  .settings-btn[aria-expanded="true"]{border-color:rgba(160,180,255,.7)}
+  [data-theme="light"] .settings-btn{
+    background:linear-gradient(135deg, rgba(255,255,255,.85), rgba(220,226,255,.85));
+    border-color:rgba(91,61,245,.28);
+    box-shadow:0 8px 24px rgba(40,60,120,.18),
+               inset 0 1px 0 rgba(255,255,255,.9),
+               0 0 0 1px rgba(91,61,245,.12);
+  }
+  @media (prefers-reduced-motion: reduce){
+    .settings-btn, .settings-btn svg{transition:none !important}
+    .settings-btn:hover svg,.settings-btn:focus-visible svg{transform:none !important}
+  }
+
+  /* ===== Popover de Ajustes ===== */
+  .settings-popover{
+    position:absolute;top:60px;right:20px;z-index:300;
+    width:min(320px, calc(100vw - 32px));
+    background:rgba(22,24,40,.78);
+    border:1px solid rgba(160,170,255,.25);
+    border-radius:16px;
+    box-shadow:0 20px 50px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.08);
+    backdrop-filter:blur(18px) saturate(140%);
+    -webkit-backdrop-filter:blur(18px) saturate(140%);
+    color:#f2f4ff;
+    padding:14px;
+    opacity:0;transform:translateY(-8px) scale(.98);pointer-events:none;
+    transition:opacity .18s ease, transform .18s ease;
+  }
+  .settings-popover.open{opacity:1;transform:translateY(0) scale(1);pointer-events:auto}
+  [data-theme="light"] .settings-popover{
+    background:rgba(255,255,255,.85);
+    border-color:rgba(91,61,245,.22);
+    color:#1a1d2e;
+    box-shadow:0 20px 50px rgba(40,60,120,.25), inset 0 1px 0 rgba(255,255,255,.9);
+  }
+  .settings-popover h3{
+    margin:0 0 10px;font-size:14px;letter-spacing:.3px;display:flex;align-items:center;justify-content:space-between;
+  }
+  .settings-popover .close-x{
+    background:transparent;border:none;color:inherit;font-size:16px;padding:2px 6px;border-radius:8px;
+  }
+  .settings-popover .close-x:hover{background:rgba(255,255,255,.1)}
+  .sp-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid rgba(255,255,255,.08)}
+  .sp-row:first-of-type{border-top:none}
+  [data-theme="light"] .sp-row{border-top-color:rgba(0,0,0,.08)}
+  .sp-label{font-size:13px;font-weight:600}
+  .sp-sub{font-size:11px;opacity:.7}
+  .sp-toggle{
+    position:relative;width:44px;height:24px;border-radius:999px;background:rgba(255,255,255,.15);
+    border:1px solid rgba(255,255,255,.2);cursor:pointer;transition:.15s;flex:0 0 auto;
+  }
+  .sp-toggle::after{
+    content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;
+    background:#fff;transition:transform .18s ease;
+  }
+  .sp-toggle.on{background:linear-gradient(135deg, #7c5cff, #22d3ee);border-color:transparent}
+  .sp-toggle.on::after{transform:translateX(20px)}
+  [data-theme="light"] .sp-toggle{background:rgba(0,0,0,.1);border-color:rgba(0,0,0,.15)}
+  .sp-btn{font-size:12px;padding:6px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.2);
+          background:rgba(255,255,255,.08);color:inherit}
+  .sp-btn:hover{background:rgba(255,255,255,.16)}
+  [data-theme="light"] .sp-btn{background:rgba(0,0,0,.04);border-color:rgba(0,0,0,.12)}
+  .sp-state{font-size:11px;padding:2px 8px;border-radius:999px;font-weight:700}
+  .sp-state.granted{background:rgba(34,197,94,.2);color:#22c55e}
+  .sp-state.denied{background:rgba(255,92,122,.2);color:var(--danger)}
+  .sp-state.default{background:rgba(154,160,195,.2);color:var(--muted)}
+  .sp-state.unsupported{background:rgba(154,160,195,.2);color:var(--muted)}
 
   input, select, textarea{
     width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--border);
@@ -135,13 +233,13 @@
   .reminder-item{
     display:flex;align-items:center;gap:8px;font-size:13px;padding:8px 10px;
     border-radius:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);
-    cursor:pointer;
+    cursor:pointer;min-width:0;
   }
   [data-theme="light"] .reminder-item{background:rgba(0,0,0,.03);border-color:rgba(0,0,0,.08)}
   .reminder-item:hover{border-color:var(--accent)}
-  .reminder-item .ri-title{font-weight:600}
-  .reminder-item .ri-meta{color:var(--muted);font-size:11px;margin-left:auto}
-  .reminder-item .ri-tag{padding:2px 7px;border-radius:999px;font-size:10px;font-weight:700}
+  .reminder-item .ri-title{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .reminder-item .ri-meta{color:var(--muted);font-size:11px;margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .reminder-item .ri-tag{padding:2px 7px;border-radius:999px;font-size:10px;font-weight:700;flex:0 0 auto}
   .ri-tag.late{background:rgba(255,92,122,.18);color:var(--danger)}
   .ri-tag.soon{background:rgba(255,193,7,.18);color:var(--warn)}
   .ri-tag.exam{background:rgba(34,211,238,.18);color:var(--accent2)}
@@ -152,9 +250,9 @@
   .task-form-panel.open{max-height:900px;opacity:1;margin-bottom:4px}
   .task-form{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .task-form .full{grid-column:1/-1}
-  .task-form label{display:flex;flex-direction:column;font-size:11px;color:var(--muted);gap:4px}
+  .task-form label{display:flex;flex-direction:column;font-size:11px;color:var(--muted);gap:4px;min-width:0}
   .task-form .date-block{display:flex;gap:6px;align-items:flex-end}
-  .task-form .date-block input{flex:1;text-align:center;font-variant-numeric:tabular-nums}
+  .task-form .date-block input{flex:1;text-align:center;font-variant-numeric:tabular-nums;min-width:0}
   .task-form .date-block .year{flex:0 0 auto;display:flex;align-items:center;color:var(--muted);font-size:12px;padding-bottom:8px}
   .task-form .actions{grid-column:1/-1;display:flex;justify-content:flex-end;gap:8px}
   @media(max-width:600px){.task-form{grid-template-columns:1fr}}
@@ -178,22 +276,23 @@
   /* ===== Kanban ===== */
   .kanban{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
   @media(max-width:800px){.kanban{grid-template-columns:1fr}}
-  .col{background:var(--bg);border:1px dashed var(--border);border-radius:12px;padding:10px;min-height:220px}
+  .col{background:var(--bg);border:1px dashed var(--border);border-radius:12px;padding:10px;min-height:220px;min-width:0}
   .col h3{font-size:13px;margin:0 0 8px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
   .col.drag-over{border-color:var(--accent);background:rgba(124,92,255,.08)}
   .card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:12px 10px 10px;
-        margin-bottom:8px;cursor:grab;font-size:14px;position:relative;transition:box-shadow .2s, border-color .2s}
+        margin-bottom:8px;cursor:grab;font-size:14px;position:relative;transition:box-shadow .2s, border-color .2s;min-width:0}
   .card:active{cursor:grabbing}
   .card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   .card.flash{border-color:var(--accent2);box-shadow:0 0 0 3px rgba(34,211,238,.28);animation:flash .9s ease}
   @keyframes flash{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
-  .card .title{font-weight:600;margin-bottom:4px;padding-right:26px}
+  .card .title{font-weight:600;margin-bottom:4px;padding-right:26px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .card .desc{font-size:12px;color:var(--muted);line-height:1.35;white-space:pre-wrap;
               display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .card .desc.expanded{-webkit-line-clamp:unset;overflow:visible}
   .card .desc-toggle{background:none;border:none;color:var(--accent);padding:0;font-size:11px;margin-top:2px}
-  .card .meta{display:flex;gap:6px;margin-top:6px;font-size:11px;flex-wrap:wrap;align-items:center}
-  .tag{padding:2px 7px;border-radius:999px;background:rgba(124,92,255,.15);color:var(--accent)}
+  .card .meta{display:flex;gap:6px;margin-top:6px;font-size:11px;flex-wrap:wrap;align-items:center;min-width:0}
+  .tag{padding:2px 7px;border-radius:999px;background:rgba(124,92,255,.15);color:var(--accent);
+       white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
   .urgency{font-weight:600}
   .urgency-hoy{background:rgba(255,92,122,.18);color:var(--danger)}
   .urgency-manana{background:rgba(255,193,7,.18);color:var(--warn)}
@@ -204,7 +303,7 @@
   .type-examen{background:rgba(255,92,122,.18);color:var(--danger)}
   .type-entrega{background:rgba(255,193,7,.18);color:var(--warn)}
   .type-exposicion{background:rgba(34,211,238,.18);color:var(--accent2)}
-  .card .date-tag{color:var(--muted);font-size:11px}
+  .card .date-tag{color:var(--muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .card-actions{display:flex;gap:4px;margin-top:8px}
   .card-actions button{flex:1;padding:4px;font-size:12px;border-radius:8px;background:var(--bg)}
   .card-actions button:disabled{opacity:.3;cursor:default}
@@ -225,8 +324,8 @@
 
   /* ===== Stats / Doughnut ===== */
   .stats{display:flex;gap:12px;flex-wrap:wrap}
-  .stat{flex:1;min-width:120px;background:var(--bg);border:1px solid var(--border);
-        border-radius:12px;padding:12px;text-align:center}
+  .stat{flex:1;min-width:100px;background:var(--bg);border:1px solid var(--border);
+        border-radius:12px;padding:12px;text-align:center;min-width:0}
   .stat b{display:block;font-size:22px}
   .stat span{font-size:12px;color:var(--muted)}
   .donut-wrap{display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin-top:14px;
@@ -240,7 +339,7 @@
   .donut-legend{flex:1;min-width:160px;display:flex;flex-direction:column;gap:8px}
   .legend-item{display:flex;align-items:center;gap:8px;font-size:13px}
   .legend-dot{width:12px;height:12px;border-radius:50%;flex:0 0 auto}
-  .legend-item .name{color:var(--text)}
+  .legend-item .name{color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
   .legend-item .count{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums}
   .donut-empty{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.4}
   @media(max-width:520px){
@@ -267,7 +366,6 @@
     letter-spacing:.8px;text-transform:uppercase;padding:5px;
   }
   [data-theme="light"] .schedule-table tr.recess td{background:rgba(91,61,245,.06)}
-
   .schedule-editor{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}
   .schedule-editor th, .schedule-editor td{
     border:1px solid var(--border);padding:4px;text-align:center;vertical-align:middle;
@@ -292,21 +390,22 @@
   .schedule-modal h3{margin:0 0 4px;font-size:16px}
   .schedule-modal .subtitle{color:var(--muted);font-size:12px;margin:0 0 14px}
 
-  /* ===== Calendario académico (estilo Google Calendar) ===== */
+  /* ===== Calendario académico ===== */
   .cal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap}
   .cal-head .cal-nav{display:flex;gap:6px;align-items:center}
-  .cal-head .cal-month{font-weight:700;font-size:15px;min-width:160px;text-align:center;text-transform:capitalize}
+  .cal-head .cal-month{font-weight:700;font-size:15px;min-width:140px;text-align:center;text-transform:capitalize;
+                      white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .cal-filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
   .cal-filter{
     font-size:11px;padding:4px 9px;border-radius:999px;cursor:pointer;
     border:1px solid var(--border);background:var(--bg);color:var(--muted);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;
   }
   .cal-filter.active{color:#fff;border-color:transparent}
   .cal-filter[data-type="tarea"].active{background:var(--accent)}
   .cal-filter[data-type="examen"].active{background:var(--danger)}
   .cal-filter[data-type="entrega"].active{background:var(--warn)}
   .cal-filter[data-type="exposicion"].active{background:var(--accent2)}
-
   .cal-grid{
     display:grid;grid-template-columns:repeat(7,1fr);
     gap:1px;background:var(--border);border:1px solid var(--border);border-radius:10px;overflow:hidden;
@@ -318,25 +417,24 @@
   .cal-cell{
     background:var(--panel);min-height:96px;padding:6px 6px 5px;cursor:pointer;
     display:flex;flex-direction:column;gap:3px;transition:background .15s;
-    position:relative;overflow:hidden;
+    position:relative;overflow:hidden;min-width:0;
   }
   .cal-cell:hover{background:var(--bg)}
   .cal-cell.other-month{opacity:.45}
   .cal-cell .cal-daynum{
     font-size:11px;font-weight:700;color:var(--muted);text-align:center;
     width:22px;height:22px;line-height:22px;border-radius:50%;margin:0 auto 2px;
+    flex:0 0 auto;
   }
-  .cal-cell.today .cal-daynum{
-    background:var(--cal-today-bg);color:var(--cal-today-text);
-  }
-  .cal-events{display:flex;flex-direction:column;gap:2px;min-height:0}
+  .cal-cell.today .cal-daynum{background:var(--cal-today-bg);color:var(--cal-today-text)}
+  .cal-events{display:flex;flex-direction:column;gap:2px;min-height:0;min-width:0}
   .cal-event{
     display:flex;align-items:center;gap:4px;
     font-size:10.5px;line-height:1.35;
     padding:1px 5px;border-radius:5px;
     color:var(--ev-text);font-weight:600;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-    cursor:pointer;border:none;text-align:left;
+    cursor:pointer;border:none;text-align:left;min-width:0;max-width:100%;
   }
   .cal-event.tarea{background:var(--ev-tarea)}
   .cal-event.examen{background:var(--ev-examen)}
@@ -344,15 +442,7 @@
   .cal-event.exposicion{background:var(--ev-exposicion)}
   .cal-event.done{opacity:.7;text-decoration:line-through}
   .cal-event .ev-mark{font-size:9px;flex:0 0 auto}
-  .cal-more{
-    font-size:9.5px;color:var(--muted);text-align:left;padding:1px 5px;
-  }
-  @media(max-width:640px){
-    .cal-cell{min-height:74px;padding:4px 3px}
-    .cal-cell .cal-daynum{width:18px;height:18px;line-height:18px;font-size:10px}
-    .cal-event{font-size:9px;padding:1px 3px;border-radius:4px}
-    .cal-dow{font-size:9px;padding:4px 0}
-  }
+  .cal-more{font-size:9.5px;color:var(--muted);text-align:left;padding:1px 5px}
 
   /* ===== Modales ===== */
   .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;
@@ -368,7 +458,7 @@
   .toast-container{position:fixed;bottom:20px;right:20px;display:flex;flex-direction:column;gap:8px;z-index:100}
   .toast{background:var(--panel);border:1px solid var(--accent2);color:var(--text);
          padding:10px 16px;border-radius:12px;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.3);
-         animation:slideIn .25s ease;display:flex;align-items:center;gap:8px}
+         animation:slideIn .25s ease;display:flex;align-items:center;gap:8px;max-width:calc(100vw - 32px)}
   .toast .icon{color:var(--accent2);font-size:16px}
   @keyframes slideIn{from{transform:translateX(120%);opacity:0}to{transform:translateX(0);opacity:1}}
   .toast.out{animation:slideOut .25s ease forwards}
@@ -377,7 +467,7 @@
   /* ===== Glass confirm ===== */
   .glass-confirm{
     position:fixed;left:50%;bottom:24px;transform:translate(-50%, 140%);
-    z-index:200;pointer-events:auto;width:min(420px, calc(100vw - 32px));
+    z-index:400;pointer-events:auto;width:min(420px, calc(100vw - 32px));
     padding:16px 18px;border-radius:18px;
     background:rgba(22, 24, 40, .55);border:1px solid rgba(255,255,255,.14);
     box-shadow:0 18px 50px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.08);
@@ -412,6 +502,54 @@
     background:rgba(0,0,0,.04);border-color:rgba(0,0,0,.12);color:#1a1d2e;
   }
   [data-theme="light"] .glass-confirm .gc-actions button.gc-cancel{color:#b02a45}
+
+  /* ===== Móvil ===== */
+  @media (max-width:768px){
+    header{padding:10px 14px}
+    h1{font-size:16px}
+    .settings-btn{width:44px;height:44px;flex-basis:44px;border-radius:18px}
+    .settings-btn svg{width:22px;height:22px}
+    .settings-popover{top:54px;right:14px}
+    main{padding:12px;gap:12px}
+    .panel{padding:12px}
+    .panel h2{font-size:12px}
+    .card{padding:10px 8px 8px}
+    .card .title{font-size:13px}
+    .cal-cell{min-height:74px;padding:4px 3px}
+    .cal-cell .cal-daynum{width:18px;height:18px;line-height:18px;font-size:10px}
+    .cal-event{font-size:9px;padding:1px 3px;border-radius:4px}
+    .cal-dow{font-size:9px;padding:4px 0}
+    .schedule-table{font-size:11px}
+    .schedule-table td.period{width:34px}
+    .stat b{font-size:18px}
+    .stat span{font-size:11px}
+    .tag{font-size:10px;padding:2px 6px}
+    .btn, button{font-size:12px;padding:6px 10px}
+    .primary{padding:6px 10px}
+  }
+  @media (max-width:480px){
+    header{padding:8px 10px;gap:6px}
+    h1{font-size:15px}
+    .header-actions{gap:6px}
+    .settings-btn{width:40px;height:40px;flex-basis:40px;border-radius:16px}
+    .settings-btn svg{width:20px;height:20px}
+    .settings-popover{top:50px;right:8px;width:calc(100vw - 16px)}
+    main{padding:10px;gap:10px}
+    .panel{padding:10px}
+    .card .desc{font-size:11px}
+    .cal-cell{min-height:64px}
+    .cal-event{font-size:8.5px}
+    .donut-canvas-box{width:140px;height:140px}
+    .donut-canvas-box canvas{width:140px;height:140px}
+    .donut-center .pct{font-size:22px}
+    .reminder-banner{padding:8px 10px}
+    .reminder-banner .rb-title{font-size:12px}
+    .rb-chip{font-size:11px;padding:5px 8px}
+    .schedule-table{font-size:10px}
+    .schedule-table th{padding:5px 3px}
+    .schedule-table td{padding:5px 3px}
+    .schedule-table td.period{width:28px}
+  }
 </style>
 </head>
 <body class="splash-active">
@@ -427,11 +565,75 @@
 <header>
   <h1>📚 Study · Tareas</h1>
   <div class="header-actions">
+    <!-- Botón "Avisos" visible solo en primera visita (se reubica en Ajustes al activarlo) -->
+    <button id="notifToggle" title="Activar avisos">🔔 Avisos</button>
     <button id="addTaskToggle" class="primary">Agregar tarea</button>
-    <button id="notifToggle" title="Activar notificaciones">🔔 Avisos</button>
-    <button id="themeBtn">🌙 Tema</button>
+    <!-- Botón de Ajustes (esquina superior derecha) -->
+    <button id="settingsBtn" class="settings-btn" aria-label="Ajustes" aria-haspopup="true" aria-expanded="false" title="Ajustes">
+      <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="gearGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#bfdbfe"/>
+            <stop offset="45%" stop-color="#60a5fa"/>
+            <stop offset="100%" stop-color="#6366f1"/>
+          </linearGradient>
+          <linearGradient id="gearShine" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity=".85"/>
+            <stop offset="55%" stop-color="#ffffff" stop-opacity=".1"/>
+            <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+          </linearGradient>
+          <filter id="gearGlow" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="2" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <g filter="url(#gearGlow)">
+          <path fill="url(#gearGrad)" d="M28 4h8l1.2 8.2a19.9 19.9 0 0 1 5 2.1l6.7-4.8 5.7 5.7-4.8 6.7a19.9 19.9 0 0 1 2.1 5L60 28v8l-8.2 1.2a19.9 19.9 0 0 1-2.1 5l4.8 6.7-5.7 5.7-6.7-4.8a19.9 19.9 0 0 1-5 2.1L36 60h-8l-1.2-8.2a19.9 19.9 0 0 1-5-2.1l-6.7 4.8-5.7-5.7 4.8-6.7a19.9 19.9 0 0 1-2.1-5L4 36v-8l8.2-1.2a19.9 19.9 0 0 1 2.1-5l-4.8-6.7 5.7-5.7 6.7 4.8a19.9 19.9 0 0 1 5-2.1L28 4z"/>
+          <circle cx="32" cy="32" r="8.5" fill="#0f1220" opacity=".85"/>
+          <circle cx="32" cy="32" r="8.5" fill="none" stroke="url(#gearGrad)" stroke-width="2"/>
+          <path fill="url(#gearShine)" d="M28 4h8l1.2 8.2c-2.4.3-4.7.9-6.9 1.8L28 4z"/>
+        </g>
+      </svg>
+    </button>
   </div>
 </header>
+
+<!-- Popover de Ajustes -->
+<div class="settings-popover" id="settingsPopover" role="dialog" aria-label="Ajustes" aria-hidden="true">
+  <h3>
+    <span>⚙️ Ajustes</span>
+    <button type="button" class="close-x" id="settingsClose" aria-label="Cerrar ajustes">✕</button>
+  </h3>
+
+  <!-- Tema -->
+  <div class="sp-row">
+    <div>
+      <div class="sp-label">Tema</div>
+      <div class="sp-sub" id="themeSub">Modo oscuro</div>
+    </div>
+    <div class="sp-toggle" id="themeToggle" role="switch" aria-checked="true" tabindex="0" title="Cambiar tema"></div>
+  </div>
+
+  <!-- Notificaciones -->
+  <div class="sp-row" style="flex-wrap:wrap">
+    <div style="flex:1 1 auto;min-width:0">
+      <div class="sp-label">Avisos</div>
+      <div class="sp-sub" id="notifSub">Sin activar</div>
+    </div>
+    <div class="sp-toggle" id="notifTogglePanel" role="switch" aria-checked="false" tabindex="0" title="Activar/desactivar avisos"></div>
+  </div>
+  <div class="sp-row" style="flex-wrap:wrap">
+    <span class="sp-sub">Estado del permiso:</span>
+    <span class="sp-state default" id="notifPermState">—</span>
+    <span style="flex:1"></span>
+    <button type="button" class="sp-btn" id="notifRequestBtn">Probar / Solicitar permiso</button>
+  </div>
+  <div class="sp-row" style="flex-wrap:wrap">
+    <span class="sp-sub" id="remindersCountSub">Recordatorios pendientes</span>
+    <span style="flex:1"></span>
+    <button type="button" class="sp-btn" id="openRemindersBtn">Ver recordatorios</button>
+  </div>
+</div>
 
 <main>
   <!-- Banner de recordatorios -->
@@ -705,7 +907,12 @@
 const KEY = 'studyhub:v1';
 const DEFAULT = {
   tasks: [],
-  settings: { theme:'dark', soonDays:2 },
+  settings: {
+    theme:'dark',
+    soonDays:2,
+    notificationsEnabled:false,
+    avisosMovedToSettings:false
+  },
   schedule: null,
   notifCooldown: {}
 };
@@ -801,29 +1008,32 @@ function classifyReminders(){
   });
   return { late, soon, exams };
 }
-
 const reminderBanner = document.getElementById('reminderBanner');
 const chipLate = document.getElementById('chipLate');
 const chipSoon = document.getElementById('chipSoon');
 const chipExam = document.getElementById('chipExam');
 const reminderList = document.getElementById('reminderList');
 const toggleReminderList = document.getElementById('toggleReminderList');
-
 function renderReminders(){
   const { late, soon, exams } = classifyReminders();
   const total = late.length + soon.length + exams.length;
-  if(total === 0){ reminderBanner.style.display = 'none'; return; }
-  reminderBanner.style.display = '';
-  chipLate.style.display = late.length ? '' : 'none';
-  chipSoon.style.display = soon.length ? '' : 'none';
-  chipExam.style.display = exams.length ? '' : 'none';
-  chipLate.textContent = `⚠ ${late.length} atrasada${late.length===1?'':'s'}`;
-  chipSoon.textContent = `⏰ ${soon.length} próxima${soon.length===1?'':'s'} a vencer`;
-  chipExam.textContent = `📝 ${exams.length} examen${exams.length===1?'':'es'}`;
-  chipLate.onclick = ()=>openReminderList('late', late);
-  chipSoon.onclick = ()=>openReminderList('soon', soon);
-  chipExam.onclick = ()=>openReminderList('exam', exams);
-  renderReminderList([...late, ...soon, ...exams]);
+  if(total === 0){ reminderBanner.style.display = 'none'; }
+  else {
+    reminderBanner.style.display = '';
+    chipLate.style.display = late.length ? '' : 'none';
+    chipSoon.style.display = soon.length ? '' : 'none';
+    chipExam.style.display = exams.length ? '' : 'none';
+    chipLate.textContent = `⚠ ${late.length} atrasada${late.length===1?'':'s'}`;
+    chipSoon.textContent = `⏰ ${soon.length} próxima${soon.length===1?'':'s'} a vencer`;
+    chipExam.textContent = `📝 ${exams.length} examen${exams.length===1?'':'es'}`;
+    chipLate.onclick = ()=>openReminderList('late', late);
+    chipSoon.onclick = ()=>openReminderList('soon', soon);
+    chipExam.onclick = ()=>openReminderList('exam', exams);
+    renderReminderList([...late, ...soon, ...exams]);
+  }
+  // Subtítulo del popover de ajustes
+  const sub = document.getElementById('remindersCountSub');
+  if(sub) sub.textContent = `Recordatorios pendientes: ${total}`;
 }
 function openReminderList(kind, items){
   renderReminderList(items);
@@ -876,31 +1086,127 @@ function focusTaskCard(id){
 }
 
 /* ========== NOTIFICACIONES ========== */
-const notifToggle = document.getElementById('notifToggle');
-function updateNotifButton(){
-  if(!('Notification' in window)){
-    notifToggle.textContent = '🔕 Sin soporte';
-    notifToggle.disabled = true;
-    notifToggle.title = 'Tu navegador no soporta notificaciones';
-    return;
+const notifToggle = document.getElementById('notifToggle'); // botón header (primera visita)
+const notifTogglePanel = document.getElementById('notifTogglePanel'); // switch en Ajustes
+const notifPermState = document.getElementById('notifPermState');
+const notifSub = document.getElementById('notifSub');
+const notifRequestBtn = document.getElementById('notifRequestBtn');
+const openRemindersBtn = document.getElementById('openRemindersBtn');
+
+function notifSupported(){ return ('Notification' in window); }
+function notifPermission(){ return notifSupported() ? Notification.permission : 'unsupported'; }
+
+function updateNotifUI(){
+  const perm = notifPermission();
+  const enabled = !!state.settings.notificationsEnabled && perm === 'granted';
+
+  // Botón de la cabecera (solo visible si no se ha movido a Ajustes)
+  if(notifToggle){
+    if(state.settings.avisosMovedToSettings){
+      notifToggle.style.display = 'none';
+    } else {
+      notifToggle.style.display = '';
+      notifToggle.textContent = enabled ? '🔔 Avisos ON' : '🔔 Avisos';
+    }
   }
-  const p = Notification.permission;
-  if(p === 'granted'){ notifToggle.textContent = '🔔 Avisos ON'; notifToggle.title = 'Notificaciones activadas'; }
-  else if(p === 'denied'){ notifToggle.textContent = '🔕 Avisos bloqueados'; notifToggle.title = 'Permiso denegado. Actívalo en ajustes del navegador.'; }
-  else { notifToggle.textContent = '🔔 Avisos'; notifToggle.title = 'Activar notificaciones'; }
+
+  // Switch de Ajustes
+  if(notifTogglePanel){
+    notifTogglePanel.classList.toggle('on', enabled);
+    notifTogglePanel.setAttribute('aria-checked', enabled ? 'true' : 'false');
+  }
+  if(notifSub){
+    if(!notifSupported()) notifSub.textContent = 'No soportado en este navegador';
+    else if(perm === 'granted') notifSub.textContent = enabled ? 'Activados' : 'Permiso concedido (desactivados)';
+    else if(perm === 'denied') notifSub.textContent = 'Bloqueados por el navegador';
+    else notifSub.textContent = 'Sin activar';
+  }
+  if(notifPermState){
+    notifPermState.className = 'sp-state ' + (perm === 'granted' ? 'granted' : perm === 'denied' ? 'denied' : perm === 'unsupported' ? 'unsupported' : 'default');
+    notifPermState.textContent = perm === 'granted' ? 'Concedido' : perm === 'denied' ? 'Bloqueado' : perm === 'unsupported' ? 'No soportado' : 'Pendiente';
+  }
 }
-notifToggle.addEventListener('click', ()=>{
-  if(!('Notification' in window)){ showToast('Tu navegador no soporta notificaciones', '⚠️'); return; }
-  if(Notification.permission === 'granted'){ showToast('Las notificaciones ya están activadas', '🔔'); return; }
-  if(Notification.permission === 'denied'){ showToast('Permiso denegado. Actívalo en ajustes del navegador.', '⚠️'); return; }
-  Notification.requestPermission().then(p=>{
-    updateNotifButton();
-    if(p === 'granted'){ showToast('Notificaciones activadas', '🔔'); sendDailyNotifications(); }
-    else if(p === 'denied'){ showToast('Permiso denegado', '⚠️'); }
+
+function requestAndEnableNotifications(){
+  if(!notifSupported()){
+    showToast('Tu navegador no soporta notificaciones', '⚠️');
+    return Promise.resolve(false);
+  }
+  if(Notification.permission === 'granted'){
+    state.settings.notificationsEnabled = true;
+    state.settings.avisosMovedToSettings = true;
+    save();
+    updateNotifUI();
+    showToast('Avisos activados', '🔔');
+    sendDailyNotifications();
+    return Promise.resolve(true);
+  }
+  if(Notification.permission === 'denied'){
+    showToast('Permiso denegado. Actívalo en ajustes del navegador.', '⚠️');
+    return Promise.resolve(false);
+  }
+  return Notification.requestPermission().then(p=>{
+    if(p === 'granted'){
+      state.settings.notificationsEnabled = true;
+      state.settings.avisosMovedToSettings = true;
+      save();
+      updateNotifUI();
+      showToast('Avisos activados', '🔔');
+      sendDailyNotifications();
+      return true;
+    }
+    showToast('Permiso denegado', '⚠️');
+    return false;
   });
-});
+}
+
+function disableNotifications(){
+  state.settings.notificationsEnabled = false;
+  save();
+  updateNotifUI();
+  showToast('Avisos desactivados', '🔕');
+}
+
+// Botón de la cabecera: toggle real ON/OFF. Al activar, se reubica en Ajustes.
+if(notifToggle){
+  notifToggle.addEventListener('click', ()=>{
+    const enabled = !!state.settings.notificationsEnabled && notifPermission() === 'granted';
+    if(enabled) disableNotifications();
+    else requestAndEnableNotifications();
+  });
+}
+
+// Switch dentro de Ajustes: toggle real ON/OFF
+if(notifTogglePanel){
+  notifTogglePanel.addEventListener('click', ()=>{
+    const enabled = !!state.settings.notificationsEnabled && notifPermission() === 'granted';
+    if(enabled) disableNotifications();
+    else requestAndEnableNotifications();
+  });
+  notifTogglePanel.addEventListener('keydown', e=>{
+    if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); notifTogglePanel.click(); }
+  });
+}
+
+if(notifRequestBtn){
+  notifRequestBtn.addEventListener('click', ()=>{
+    requestAndEnableNotifications();
+  });
+}
+if(openRemindersBtn){
+  openRemindersBtn.addEventListener('click', ()=>{
+    closeSettingsPopover();
+    const { late, soon, exams } = classifyReminders();
+    renderReminderList([...late, ...soon, ...exams]);
+    reminderList.classList.add('open');
+    toggleReminderList.textContent = 'Ocultar lista';
+    reminderBanner.scrollIntoView({behavior:'smooth', block:'start'});
+  });
+}
+
 function sendDailyNotifications(){
-  if(!('Notification' in window) || Notification.permission !== 'granted') return;
+  if(!notifSupported() || Notification.permission !== 'granted') return;
+  if(!state.settings.notificationsEnabled) return;
   const today = todayLocalStr();
   const { late, soon, exams } = classifyReminders();
   const all = [...late, ...soon, ...exams];
@@ -1397,7 +1703,7 @@ function closeAllMenus(){
 }
 document.addEventListener('click', ()=>closeAllMenus());
 document.addEventListener('keydown', e=>{
-  if(e.key==='Escape'){ closeAllMenus(); closeEditModal(); closeDeleteModal(); closeDayModal(); }
+  if(e.key==='Escape'){ closeAllMenus(); closeEditModal(); closeDeleteModal(); closeDayModal(); closeSettingsPopover(); }
 });
 document.querySelectorAll('.col').forEach(col=>{
   col.addEventListener('dragover', e=>{ e.preventDefault(); col.classList.add('drag-over'); });
@@ -1499,7 +1805,7 @@ deleteConfirm.addEventListener('click', ()=>{
   showToast('Tarea eliminada', '🗑️');
 });
 
-/* ========== CALENDARIO ACADÉMICO (estilo Google Calendar) ========== */
+/* ========== CALENDARIO ACADÉMICO ========== */
 const calMonth = document.getElementById('calMonth');
 const calGrid = document.getElementById('calGrid');
 const calPrev = document.getElementById('calPrev');
@@ -1514,7 +1820,6 @@ const dayModalAdd = document.getElementById('dayModalAdd');
 let calCurrent = new Date();
 let calFilterSet = { tarea:true, examen:true, entrega:true, exposicion:true };
 let dayModalDate = null;
-
 const MONTH_NAMES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const DOW = ['L','M','X','J','V','S','D'];
 const MAX_BARS_PER_CELL = 3;
@@ -1522,42 +1827,30 @@ const MAX_BARS_PER_CELL = 3;
 function renderCalendar(){
   calMonth.textContent = `${MONTH_NAMES[calCurrent.getMonth()]} ${calCurrent.getFullYear()}`;
   calGrid.innerHTML = '';
-
-  // Cabecera de días de la semana
   DOW.forEach(d=>{
     const el = document.createElement('div');
-    el.className = 'cal-dow';
-    el.textContent = d;
+    el.className = 'cal-dow'; el.textContent = d;
     calGrid.appendChild(el);
   });
-
   const year = calCurrent.getFullYear();
   const month = calCurrent.getMonth();
   const first = new Date(year, month, 1);
-  const startWeekday = (first.getDay() + 6) % 7; // Lunes = 0
+  const startWeekday = (first.getDay() + 6) % 7;
   const daysInMonth = new Date(year, month+1, 0).getDate();
   const prevMonthDays = new Date(year, month, 0).getDate();
-
-  // Días del mes anterior (relleno)
   for(let i=startWeekday-1; i>=0; i--){
     const d = prevMonthDays - i;
-    const date = new Date(year, month-1, d);
-    calGrid.appendChild(buildCalCell(date, true));
+    calGrid.appendChild(buildCalCell(new Date(year, month-1, d), true));
   }
-  // Días del mes actual
   for(let d=1; d<=daysInMonth; d++){
-    const date = new Date(year, month, d);
-    calGrid.appendChild(buildCalCell(date, false));
+    calGrid.appendChild(buildCalCell(new Date(year, month, d), false));
   }
-  // Relleno final para completar la última semana
   const totalCells = startWeekday + daysInMonth;
   const remaining = (7 - (totalCells % 7)) % 7;
   for(let d=1; d<=remaining; d++){
-    const date = new Date(year, month+1, d);
-    calGrid.appendChild(buildCalCell(date, true));
+    calGrid.appendChild(buildCalCell(new Date(year, month+1, d), true));
   }
 }
-
 function tasksForDate(date){
   const ds = dateToLocalStr(date);
   return state.tasks.filter(t=>{
@@ -1565,22 +1858,15 @@ function tasksForDate(date){
     return d && dateToLocalStr(d) === ds;
   });
 }
-
 function buildCalCell(date, otherMonth){
   const cell = document.createElement('div');
   cell.className = 'cal-cell' + (otherMonth ? ' other-month' : '');
   if(dateToLocalStr(date) === todayLocalStr()) cell.classList.add('today');
-
-  // Número del día centrado arriba
   const daynum = document.createElement('div');
-  daynum.className = 'cal-daynum';
-  daynum.textContent = date.getDate();
+  daynum.className = 'cal-daynum'; daynum.textContent = date.getDate();
   cell.appendChild(daynum);
-
-  // Barras de eventos
   const eventsBox = document.createElement('div');
   eventsBox.className = 'cal-events';
-
   const tasks = tasksForDate(date).filter(t=>calFilterSet[t.type || 'tarea']);
   const visible = tasks.slice(0, MAX_BARS_PER_CELL);
   visible.forEach(t=>{
@@ -1589,8 +1875,6 @@ function buildCalCell(date, otherMonth){
     bar.type = 'button';
     bar.className = `cal-event ${key}${t.status === 'done' ? ' done' : ''}`;
     bar.setAttribute('title', `${t.title} · ${t.subject || ''} · ${TYPE_LABELS[key]}`);
-    bar.dataset.eventId = t.id;
-
     if(key === 'tarea'){
       const mark = document.createElement('span');
       mark.className = 'ev-mark';
@@ -1603,31 +1887,24 @@ function buildCalCell(date, otherMonth){
     text.style.textOverflow = 'ellipsis';
     text.style.whiteSpace = 'nowrap';
     text.style.flex = '1';
+    text.style.minWidth = '0';
     bar.appendChild(text);
-
-    bar.addEventListener('click', e=>{
-      e.stopPropagation();
-      openDayModal(date);
-    });
+    bar.addEventListener('click', e=>{ e.stopPropagation(); openDayModal(date); });
     eventsBox.appendChild(bar);
   });
-
   if(tasks.length > MAX_BARS_PER_CELL){
     const more = document.createElement('div');
     more.className = 'cal-more';
     more.textContent = `+${tasks.length - MAX_BARS_PER_CELL} más`;
     eventsBox.appendChild(more);
   }
-
   cell.appendChild(eventsBox);
   cell.addEventListener('click', ()=>openDayModal(date));
   return cell;
 }
-
 function openDayModal(date){
   dayModalDate = date;
-  const label = `${date.getDate()} de ${MONTH_NAMES[date.getMonth()]} de ${date.getFullYear()}`;
-  dayModalTitle.textContent = label;
+  dayModalTitle.textContent = `${date.getDate()} de ${MONTH_NAMES[date.getMonth()]} de ${date.getFullYear()}`;
   const tasks = tasksForDate(date).filter(t=>calFilterSet[t.type || 'tarea']);
   if(tasks.length === 0){
     dayModalList.innerHTML = '<p style="color:var(--muted);font-size:13px;margin:0">Sin actividades para este día.</p>';
@@ -1659,11 +1936,9 @@ dayModalAdd.addEventListener('click', ()=>{
   closeDayModal();
   openTaskForm(date);
 });
-
 calPrev.addEventListener('click', ()=>{ calCurrent = new Date(calCurrent.getFullYear(), calCurrent.getMonth()-1, 1); renderCalendar(); });
 calNext.addEventListener('click', ()=>{ calCurrent = new Date(calCurrent.getFullYear(), calCurrent.getMonth()+1, 1); renderCalendar(); });
 calToday.addEventListener('click', ()=>{ calCurrent = new Date(); renderCalendar(); });
-
 calFilters.querySelectorAll('.cal-filter').forEach(btn=>{
   btn.addEventListener('click', ()=>{
     const type = btn.dataset.type;
@@ -1765,16 +2040,62 @@ function drawDonut(counts, colors){
 }
 
 /* ========== TEMA ========== */
-document.getElementById('themeBtn').onclick = ()=>{
-  state.settings.theme = state.settings.theme==='dark'?'light':'dark';
-  applyTheme(); save(); renderStats();
-};
 function applyTheme(){
   document.documentElement.setAttribute('data-theme',
     state.settings.theme==='dark'?'dark':'light');
-  document.getElementById('themeBtn').textContent =
-    state.settings.theme==='dark'?'🌙 Tema':'☀️ Tema';
+  const themeSub = document.getElementById('themeSub');
+  const themeToggle = document.getElementById('themeToggle');
+  if(themeSub) themeSub.textContent = state.settings.theme==='dark'?'Modo oscuro':'Modo claro';
+  if(themeToggle){
+    const isDark = state.settings.theme === 'dark';
+    themeToggle.classList.toggle('on', isDark);
+    themeToggle.setAttribute('aria-checked', isDark ? 'true' : 'false');
+  }
 }
+const themeToggle = document.getElementById('themeToggle');
+function toggleTheme(){
+  state.settings.theme = state.settings.theme==='dark'?'light':'dark';
+  applyTheme(); save(); renderStats();
+}
+if(themeToggle){
+  themeToggle.addEventListener('click', toggleTheme);
+  themeToggle.addEventListener('keydown', e=>{
+    if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); toggleTheme(); }
+  });
+}
+
+/* ========== AJUSTES (popover) ========== */
+const settingsBtn = document.getElementById('settingsBtn');
+const settingsPopover = document.getElementById('settingsPopover');
+const settingsClose = document.getElementById('settingsClose');
+let settingsOpen = false;
+
+function openSettingsPopover(){
+  settingsOpen = true;
+  settingsPopover.classList.add('open');
+  settingsPopover.setAttribute('aria-hidden','false');
+  settingsBtn.setAttribute('aria-expanded','true');
+  updateNotifUI();
+}
+function closeSettingsPopover(){
+  settingsOpen = false;
+  settingsPopover.classList.remove('open');
+  settingsPopover.setAttribute('aria-hidden','true');
+  settingsBtn.setAttribute('aria-expanded','false');
+}
+settingsBtn.addEventListener('click', e=>{
+  e.stopPropagation();
+  if(settingsOpen) closeSettingsPopover(); else openSettingsPopover();
+});
+if(settingsClose) settingsClose.addEventListener('click', closeSettingsPopover);
+document.addEventListener('click', e=>{
+  if(!settingsOpen) return;
+  if(settingsPopover.contains(e.target) || settingsBtn.contains(e.target)) return;
+  closeSettingsPopover();
+});
+document.addEventListener('keydown', e=>{
+  if(e.key === 'Escape' && settingsOpen) closeSettingsPopover();
+});
 
 /* ========== SPLASH ========== */
 const splash = document.getElementById('splash');
@@ -1788,16 +2109,16 @@ function finishSplash(){
     setTimeout(()=>{ if(splash && splash.parentNode) splash.parentNode.removeChild(splash); }, 520);
   }
   if(!state.schedule){ openScheduleEditor('onboarding'); }
-  if('Notification' in window && Notification.permission === 'granted'){
+  if(state.settings.notificationsEnabled && notifSupported() && Notification.permission === 'granted'){
     sendDailyNotifications();
   }
-  updateNotifButton();
+  updateNotifUI();
 }
 function initSplash(){
   if(!splash){
     if(!state.schedule) openScheduleEditor('onboarding');
-    updateNotifButton();
-    if('Notification' in window && Notification.permission === 'granted') sendDailyNotifications();
+    updateNotifUI();
+    if(state.settings.notificationsEnabled && notifSupported() && Notification.permission === 'granted') sendDailyNotifications();
     return;
   }
   const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1818,7 +2139,7 @@ function renderAll(){
   renderCalendar();
   renderTasks();
   renderStats();
-  updateNotifButton();
+  updateNotifUI();
 }
 renderAll();
 window.addEventListener('resize', ()=>renderStats());
