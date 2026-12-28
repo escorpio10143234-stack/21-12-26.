@@ -26,6 +26,7 @@
   html,body{overflow-x:hidden;max-width:100%}
   body{margin:0;font-family:system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);transition:.2s}
   body.splash-active{overflow:hidden}
+  body.dragging-order{user-select:none;-webkit-user-select:none;cursor:grabbing}
   img,svg{max-width:100%}
 
   /* ===== Splash ===== */
@@ -187,7 +188,6 @@
   .sp-state.granted{background:rgba(34,197,94,.2);color:#22c55e}
   .sp-state.denied{background:rgba(255,92,122,.2);color:var(--danger)}
   .sp-state.default{background:rgba(154,160,195,.2);color:var(--muted)}
-  .sp-state.unsupported{background:rgba(154,160,195,.2);color:var(--muted)}
 
   /* ===== Modal Orden de los tableros ===== */
   #orderModal{z-index:600}
@@ -198,14 +198,14 @@
   }
   .order-modal h3{margin:0 0 6px;font-size:16px}
   .order-modal .sub{color:var(--muted);font-size:12px;margin:0 0 12px}
-  .order-rows{display:flex;flex-direction:column;gap:8px;touch-action:none}
+  .order-rows{display:flex;flex-direction:column;gap:8px;position:relative;touch-action:none}
   .order-row{
     display:flex;align-items:center;gap:10px;
-    padding:12px 12px;border-radius:12px;
+    padding:12px;border-radius:12px;
     background:var(--bg);border:1px solid var(--border);
     font-size:14px;font-weight:600;color:var(--text);
-    user-select:none;cursor:grab;
-    transition:transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+    user-select:none;-webkit-user-select:none;
+    transition:box-shadow .15s ease, border-color .15s ease, opacity .15s ease;
     will-change:transform;
   }
   .order-row .grip{
@@ -214,12 +214,23 @@
   }
   .order-row .grip:hover{background:var(--panel);color:var(--text)}
   .order-row.dragging{
-    cursor:grabbing;
+    opacity:.35;
     border-color:var(--accent);
-    box-shadow:0 12px 30px rgba(0,0,0,.35), 0 0 0 2px rgba(124,92,255,.25);
-    z-index:2;position:relative;
   }
-  .order-row.placeholder{opacity:.35}
+  .order-row.placeholder{
+    visibility:hidden;
+  }
+  .order-ghost{
+    position:fixed;left:0;top:0;z-index:700;pointer-events:none;
+    display:flex;align-items:center;gap:10px;
+    padding:12px;border-radius:12px;
+    background:var(--panel);border:1px solid var(--accent);
+    box-shadow:0 12px 30px rgba(0,0,0,.4), 0 0 0 2px rgba(124,92,255,.25);
+    font-size:14px;font-weight:600;color:var(--text);
+    user-select:none;-webkit-user-select:none;
+    will-change:transform;
+  }
+  .order-ghost .grip{font-size:16px;color:var(--muted);padding:4px 6px}
   .order-modal .modal-actions{margin-top:14px}
   @media (prefers-reduced-motion: reduce){
     .order-row{transition:none !important}
@@ -428,42 +439,68 @@
     .donut-legend{width:100%}
   }
 
-  /* ===== Horario ===== */
+  /* ===== Horario (pestañas por día) ===== */
   .schedule-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:8px;min-width:0}
   .schedule-head h2{margin:0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .schedule-head .actions{display:flex;gap:6px;flex:0 0 auto}
   .schedule-head .actions button{font-size:12px;padding:6px 10px}
-  .schedule-table{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}
-  .schedule-table th, .schedule-table td{
-    border:1px solid var(--border);padding:8px 6px;text-align:center;vertical-align:middle;
-  }
-  .schedule-table th{background:var(--bg);color:var(--muted);font-weight:600;font-size:12px;
-                     text-transform:uppercase;letter-spacing:.6px}
-  .schedule-table td.period{background:var(--bg);color:var(--muted);font-weight:700;width:52px}
-  .schedule-table td.subject{color:var(--text);min-height:36px;height:36px;word-break:break-word}
-  .schedule-table td.subject.empty{color:var(--muted);font-style:italic;font-size:12px}
 
-  /* Franja Recreo (visible en desktop, móvil y editor) */
-  .schedule-table tr.recess td,
-  .schedule-editor tr.recess td{
-    background:rgba(124,92,255,.10);
-    color:var(--muted);font-style:italic;font-size:12px;
-    letter-spacing:.8px;text-transform:uppercase;
-    padding:6px 10px;height:auto;min-height:30px;
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  .schedule-tabs{
+    display:flex;gap:6px;margin-bottom:12px;
+    overflow-x:auto;overflow-y:hidden;
+    padding-bottom:4px;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:thin;
   }
-  [data-theme="light"] .schedule-table tr.recess td,
-  [data-theme="light"] .schedule-editor tr.recess td{background:rgba(91,61,245,.08)}
-  .recess-line{
-    display:inline-flex;align-items:center;justify-content:center;gap:8px;
-    width:100%;font-size:clamp(0.72rem, 2.8vw, 0.85rem);
-    padding:4px 8px;border-radius:999px;
+  .schedule-tabs::-webkit-scrollbar{height:6px}
+  .schedule-tabs::-webkit-scrollbar-thumb{background:var(--border);border-radius:999px}
+  .schedule-tab{
+    flex:0 0 auto;
+    padding:6px 12px;border-radius:999px;
+    font-size:12px;font-weight:700;letter-spacing:.4px;
+    background:var(--bg);border:1px solid var(--border);color:var(--muted);
+    white-space:nowrap;cursor:pointer;
+    transition:background .15s, color .15s, border-color .15s;
+  }
+  .schedule-tab:hover{border-color:var(--accent);color:var(--text)}
+  .schedule-tab.active{
+    background:var(--accent);border-color:var(--accent);color:#fff;
+  }
+  .schedule-tab .today-dot{
+    display:inline-block;width:6px;height:6px;border-radius:50%;
+    background:var(--accent2);margin-left:6px;vertical-align:middle;
+  }
+
+  .schedule-active-day{
+    background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:10px;
+  }
+  .schedule-active-head{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;
+    margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid var(--border);
+  }
+  .schedule-active-head .name{font-weight:700;font-size:14px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .schedule-active-head .badge{font-size:10px;padding:2px 8px;border-radius:999px;
+    background:rgba(124,92,255,.18);color:var(--accent);white-space:nowrap}
+  .schedule-rows{display:flex;flex-direction:column;gap:6px}
+  .schedule-row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+  .schedule-row .p{font-size:11px;font-weight:700;color:var(--muted);width:24px;flex:0 0 24px;text-align:center}
+  .schedule-row .s{
+    flex:1;min-width:0;text-align:center;font-size:clamp(0.8rem,3.3vw,0.95rem);
+    background:var(--panel);border:1px solid var(--border);border-radius:8px;
+    padding:6px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .schedule-row .s.empty{color:var(--muted);font-style:italic;font-size:11px}
+  .schedule-recess{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    margin:2px 0;
+    min-height:30px;padding:4px 8px;border-radius:999px;
     background:linear-gradient(90deg, transparent, rgba(124,92,255,.18), transparent);
     border:1px solid rgba(124,92,255,.25);
-    color:var(--muted);
+    color:var(--muted);font-size:clamp(0.72rem,2.8vw,0.85rem);
+    letter-spacing:.8px;text-transform:uppercase;font-weight:700;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   }
-  .recess-line .r-ic{opacity:.85}
-  .recess-line .r-txt{letter-spacing:1px;text-transform:uppercase;font-weight:700}
+  [data-theme="light"] .schedule-recess{background:linear-gradient(90deg, transparent, rgba(91,61,245,.12), transparent)}
 
   /* Editor del horario (móvil-friendly) */
   .schedule-editor{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}
@@ -481,45 +518,25 @@
     max-width:100%;box-sizing:border-box;
   }
   .schedule-editor .custom-input.show{display:block}
-  .editor-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
-
-  /* Vista móvil "por día" del horario */
-  .schedule-mobile{display:none;flex-direction:column;gap:10px}
-  .sm-day{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:10px}
-  .sm-day-head{
-    display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;
-    margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid var(--border);
-  }
-  .sm-day-head .name{font-weight:700;font-size:13px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .sm-day-head .badge{font-size:10px;padding:2px 8px;border-radius:999px;
-    background:rgba(124,92,255,.18);color:var(--accent);white-space:nowrap}
-  .sm-rows{display:flex;flex-direction:column;gap:6px}
-  .sm-row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
-  .sm-row .p{font-size:11px;font-weight:700;color:var(--muted);width:24px;flex:0 0 24px;text-align:center}
-  .sm-row .s{
-    flex:1;min-width:0;text-align:center;font-size:clamp(0.8rem,3.3vw,0.95rem);
-    background:var(--panel);border:1px solid var(--border);border-radius:8px;
-    padding:6px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-  }
-  .sm-row .s.empty{color:var(--muted);font-style:italic;font-size:11px}
-  .sm-recess{
-    display:flex;align-items:center;justify-content:center;gap:8px;
-    margin:2px 0;
-    min-height:30px;padding:4px 8px;border-radius:999px;
-    background:linear-gradient(90deg, transparent, rgba(124,92,255,.18), transparent);
-    border:1px solid rgba(124,92,255,.25);
-    color:var(--muted);font-size:clamp(0.72rem,2.8vw,0.85rem);
-    letter-spacing:.8px;text-transform:uppercase;font-weight:700;
+  .schedule-editor tr.recess td{
+    background:rgba(124,92,255,.10);
+    color:var(--muted);font-style:italic;font-size:12px;
+    letter-spacing:.8px;text-transform:uppercase;
+    padding:6px 10px;height:auto;min-height:30px;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   }
-  [data-theme="light"] .sm-recess{background:linear-gradient(90deg, transparent, rgba(91,61,245,.12), transparent)}
-
-  /* Botón Ver más / Ver menos */
-  .schedule-toggle{
-    display:flex;align-items:center;justify-content:center;
-    margin-top:10px;
+  [data-theme="light"] .schedule-editor tr.recess td{background:rgba(91,61,245,.08)}
+  .recess-line{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    width:100%;font-size:clamp(0.72rem, 2.8vw, 0.85rem);
+    padding:4px 8px;border-radius:999px;
+    background:linear-gradient(90deg, transparent, rgba(124,92,255,.18), transparent);
+    border:1px solid rgba(124,92,255,.25);
+    color:var(--muted);
   }
-  .schedule-toggle button{font-size:12px;padding:6px 12px}
+  .recess-line .r-ic{opacity:.85}
+  .recess-line .r-txt{letter-spacing:1px;text-transform:uppercase;font-weight:700}
+  .editor-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
 
   .schedule-modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;
                            align-items:flex-start;justify-content:center;z-index:150;padding:20px;overflow:auto}
@@ -659,18 +676,14 @@
     .cal-cell .cal-daynum{width:18px;height:18px;line-height:18px;font-size:10px}
     .cal-event{font-size:9px;padding:1px 3px;border-radius:4px}
     .cal-dow{font-size:9px;padding:4px 0}
-    .schedule-table{font-size:11px}
-    .schedule-table td.period{width:34px}
     .stat b{font-size:clamp(1.25rem,5vw,1.75rem)}
     .stat span{font-size:clamp(0.72rem,2.8vw,0.85rem)}
     .tag{font-size:10px;padding:2px 6px}
     button{font-size:12px;padding:6px 10px}
     .primary{padding:6px 10px}
-    .schedule-table.desktop-view{display:none}
-    .schedule-mobile{display:flex}
-    .schedule-table tr.recess td,
+    .schedule-tab{font-size:11px;padding:5px 10px}
+    .schedule-recess{min-height:28px;font-size:11px}
     .schedule-editor tr.recess td{font-size:11px;min-height:28px;padding:5px 8px}
-    .sm-recess{min-height:28px}
   }
   @media (max-width:480px){
     header{padding:8px 10px;gap:6px}
@@ -688,15 +701,11 @@
     .reminder-banner{padding:8px 10px}
     .reminder-banner .rb-title{font-size:12px}
     .rb-chip{font-size:11px;padding:5px 8px}
-    .schedule-table{font-size:10px}
-    .schedule-table th{padding:5px 3px}
-    .schedule-table td{padding:5px 3px}
-    .schedule-table td.period{width:28px}
+    .schedule-tab{font-size:10.5px;padding:5px 9px}
+    .schedule-recess{font-size:10px;min-height:26px}
     .schedule-editor th{font-size:10px}
     .schedule-editor select{font-size:11px;padding:5px 6px;padding-right:22px}
-    .schedule-table tr.recess td,
     .schedule-editor tr.recess td{font-size:10px;min-height:26px}
-    .sm-recess{font-size:10px;min-height:26px}
   }
 </style>
 </head>
@@ -751,7 +760,6 @@
     <button type="button" class="close-x" id="settingsClose" aria-label="Cerrar ajustes">✕</button>
   </h3>
 
-  <!-- Tema -->
   <div class="sp-row">
     <div>
       <div class="sp-label">Tema</div>
@@ -760,7 +768,6 @@
     <div class="sp-toggle" id="themeToggle" role="switch" aria-checked="true" tabindex="0" title="Cambiar tema"></div>
   </div>
 
-  <!-- Notificaciones -->
   <div class="sp-row" style="flex-wrap:wrap">
     <div style="flex:1 1 auto;min-width:0">
       <div class="sp-label">Avisos</div>
@@ -778,12 +785,10 @@
     <button type="button" class="sp-btn" id="openRemindersBtn">Ver recordatorios</button>
   </div>
 
-  <!-- Orden de los tableros -->
   <div class="sp-row" style="flex-wrap:wrap;justify-content:center">
     <button type="button" class="sp-btn" id="openOrderModalBtn" style="width:100%">↕ Orden de los tableros</button>
   </div>
 
-  <!-- Restablecer de fábrica -->
   <div class="sp-row" style="flex-wrap:wrap;justify-content:center">
     <button type="button" class="sp-btn" id="factoryResetBtn"
       style="background:rgba(255,92,122,.15);border-color:rgba(255,92,122,.4);color:var(--danger);font-weight:700;width:100%">
@@ -877,11 +882,8 @@
         <button type="button" id="clearScheduleBtn">Limpiar</button>
       </div>
     </div>
-    <div id="scheduleView"></div>
-    <div class="schedule-mobile" id="scheduleMobile"></div>
-    <div class="schedule-toggle">
-      <button type="button" id="scheduleToggleBtn">Ver más</button>
-    </div>
+    <div class="schedule-tabs" id="scheduleTabs" role="tablist" aria-label="Días de la semana"></div>
+    <div id="scheduleActiveDay"></div>
   </section>
 
   <!-- 2° Calendario -->
@@ -1056,7 +1058,7 @@
 <div class="modal-backdrop" id="orderModal">
   <div class="order-modal" role="dialog" aria-modal="true" aria-labelledby="orderModalTitle">
     <h3 id="orderModalTitle">Orden de los tableros</h3>
-    <p class="sub">Arrastra verticalmente para cambiar el orden de las secciones.</p>
+    <p class="sub">Mantén pulsado el asa ⠿ y arrastra verticalmente para cambiar el orden.</p>
     <div class="order-rows" id="orderRows"></div>
     <div class="modal-actions" style="justify-content:space-between;flex-wrap:wrap;gap:8px">
       <button type="button" id="orderResetBtn" class="small">Restablecer orden</button>
@@ -1115,7 +1117,7 @@ const DEFAULT = {
 };
 let state = load();
 let sectionOrder = loadOrder();
-let scheduleExpanded = false; // por defecto enfocado en el día
+let activeScheduleDay = null; // índice 0..4
 
 function load(){
   try{
@@ -1156,6 +1158,7 @@ function migrateTask(t){
 
 /* ========== CONSTANTES ========== */
 const DAYS = ['Lunes','Martes','Miércoles','Jueves','Viernes'];
+const DAYS_SHORT = ['Lun','Mar','Mié','Jue','Vie'];
 const PERIODS = [1,2,3,4,5,6,7];
 const RECESS_AFTER = [2,4];
 const SUBJECT_OPTIONS = ['Matemáticas','Literatura','C. Sociales','Biología','Física','Química',
@@ -1334,7 +1337,6 @@ function updateNotifUI(){
     else notifSub.textContent = 'Sin activar';
   }
   if(notifPermState){
-    // Normalización solicitada: granted -> Concedido; resto -> Denegado
     if(perm === 'granted'){
       notifPermState.className = 'sp-state granted';
       notifPermState.textContent = 'Concedido';
@@ -1354,7 +1356,6 @@ function requestAndEnableNotifications(){
     return Promise.resolve(true);
   }
   if(Notification.permission === 'denied'){
-    // Silencioso: solo actualizar UI
     updateNotifUI();
     return Promise.resolve(false);
   }
@@ -1479,11 +1480,10 @@ function nextClassLabel(subject){
   };
 }
 
-/* ========== HORARIO SEMANAL ========== */
+/* ========== HORARIO SEMANAL CON PESTAÑAS ========== */
 const schedulePanel = document.getElementById('schedulePanel');
-const scheduleView = document.getElementById('scheduleView');
-const scheduleMobile = document.getElementById('scheduleMobile');
-const scheduleToggleBtn = document.getElementById('scheduleToggleBtn');
+const scheduleTabs = document.getElementById('scheduleTabs');
+const scheduleActiveDay = document.getElementById('scheduleActiveDay');
 const scheduleModal = document.getElementById('scheduleModal');
 const scheduleEditorWrap = document.getElementById('scheduleEditorWrap');
 const scheduleSaveBtn = document.getElementById('scheduleSaveBtn');
@@ -1506,85 +1506,62 @@ function ensureScheduleShape(s){
   });
   return out;
 }
-
-/* Devuelve el día a enfocar: hoy si es L-V y tiene clases; si no, siguiente día hábil con clases; si ninguno, null */
-function focusDayName(){
-  if(!state.schedule) return null;
-  const s = ensureScheduleShape(state.schedule);
-  const todayIdx = todayLocalIdx();
-  if(todayIdx !== -1){
-    const name = DAYS[todayIdx];
-    if(PERIODS.some(p=>s[name][p])) return name;
+function defaultDayIdx(){
+  const jsDay = new Date().getDay(); // 0=Dom,1=Lun,...6=Sáb
+  if(jsDay >= 1 && jsDay <= 5) return jsDay - 1; // 0..4
+  return 0; // fin de semana → Lunes
+}
+function ensureActiveDay(){
+  if(activeScheduleDay === null || activeScheduleDay === undefined){
+    activeScheduleDay = defaultDayIdx();
   }
-  // Buscar siguiente día hábil con clases
-  const order = todayIdx === -1 ? [0,1,2,3,4] : (()=>{ const o=[]; for(let i=1;i<=5;i++) o.push((todayIdx+i)%5); return o; })();
-  for(const idx of order){
-    const name = DAYS[idx];
-    if(PERIODS.some(p=>s[name][p])) return name;
-  }
-  return null;
 }
 
 function renderScheduleView(){
   if(!state.schedule){ schedulePanel.style.display='none'; return; }
   schedulePanel.style.display='';
   const s = ensureScheduleShape(state.schedule);
+  ensureActiveDay();
 
-  const focused = focusDayName();
-  const daysToShow = (scheduleExpanded || !focused) ? DAYS : [focused];
-
-  // Vista tabla (desktop)
-  let html = '<table class="schedule-table desktop-view"><thead><tr><th>Periodo</th>';
-  daysToShow.forEach(d=> html += `<th>${d}</th>`);
-  html += '</tr></thead><tbody>';
-  PERIODS.forEach(p=>{
-    html += `<tr><td class="period">${p}</td>`;
-    daysToShow.forEach(d=>{
-      const val = s[d][p] || '';
-      html += `<td class="subject ${val?'':'empty'}">${val?escapeHtml(val):'—'}</td>`;
+  // Pestañas
+  scheduleTabs.innerHTML = DAYS_SHORT.map((label, idx)=>{
+    const isToday = defaultDayIdx() === idx;
+    return `<button type="button" class="schedule-tab ${idx===activeScheduleDay?'active':''}"
+      role="tab" aria-selected="${idx===activeScheduleDay}" data-day-idx="${idx}">
+      ${label}${isToday?'<span class="today-dot"></span>':''}
+    </button>`;
+  }).join('');
+  scheduleTabs.querySelectorAll('.schedule-tab').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      activeScheduleDay = parseInt(btn.dataset.dayIdx, 10);
+      renderScheduleView();
     });
-    html += '</tr>';
+  });
+
+  // Día activo
+  const d = DAYS[activeScheduleDay];
+  const dayMap = s[d];
+  const subjects = PERIODS.map(p=>dayMap[p]).filter(Boolean);
+  const count = subjects.length;
+  let html = `<div class="schedule-active-day">
+    <div class="schedule-active-head">
+      <span class="name">${escapeHtml(d)}</span>
+      <span class="badge">${count} materia${count===1?'':'s'}</span>
+    </div>
+    <div class="schedule-rows">`;
+  PERIODS.forEach(p=>{
+    const val = dayMap[p] || '';
+    html += `<div class="schedule-row">
+      <span class="p">${p}°</span>
+      <span class="s ${val?'':'empty'}">${val?escapeHtml(val):'—'}</span>
+    </div>`;
     if(RECESS_AFTER.includes(p)){
-      html += `<tr class="recess"><td colspan="${daysToShow.length+1}">
-        <span class="recess-line"><span class="r-ic">☕</span><span class="r-txt">Recreo</span></span>
-      </td></tr>`;
+      html += `<div class="schedule-recess">☕ Recreo</div>`;
     }
   });
-  html += '</tbody></table>';
-  scheduleView.innerHTML = html;
-
-  // Vista por día (móvil)
-  let mhtml = '';
-  daysToShow.forEach(d=>{
-    const subjects = PERIODS.map(p=>s[d][p]).filter(Boolean);
-    const count = subjects.length;
-    mhtml += `<div class="sm-day">
-      <div class="sm-day-head">
-        <span class="name">${escapeHtml(d)}</span>
-        <span class="badge">${count} materia${count===1?'':'s'}</span>
-      </div>
-      <div class="sm-rows">`;
-    PERIODS.forEach(p=>{
-      const val = s[d][p] || '';
-      mhtml += `<div class="sm-row">
-        <span class="p">${p}°</span>
-        <span class="s ${val?'':'empty'}">${val?escapeHtml(val):'—'}</span>
-      </div>`;
-      if(RECESS_AFTER.includes(p)){
-        mhtml += `<div class="sm-recess">☕ Recreo</div>`;
-      }
-    });
-    mhtml += `</div></div>`;
-  });
-  scheduleMobile.innerHTML = mhtml;
-
-  // Texto botón
-  scheduleToggleBtn.textContent = scheduleExpanded ? 'Ver menos' : 'Ver más';
+  html += `</div></div>`;
+  scheduleActiveDay.innerHTML = html;
 }
-scheduleToggleBtn.addEventListener('click', ()=>{
-  scheduleExpanded = !scheduleExpanded;
-  renderScheduleView();
-});
 
 function openScheduleEditor(mode){
   editorMode = mode;
@@ -2415,17 +2392,20 @@ document.addEventListener('keydown', e=>{
   if(e.key === 'Escape' && settingsOpen) closeSettingsPopover();
 });
 
-/* ========== MODAL "ORDEN DE LOS TABLEROS" (Drag & Drop vertical) ========== */
+/* ========== MODAL "ORDEN DE LOS TABLEROS" (Pointer Events + Ghost + Placeholder) ========== */
 const orderModal = document.getElementById('orderModal');
 const orderRows = document.getElementById('orderRows');
 const openOrderModalBtn = document.getElementById('openOrderModalBtn');
 const orderResetBtn = document.getElementById('orderResetBtn');
 const orderCancelBtn = document.getElementById('orderCancelBtn');
 const orderDoneBtn = document.getElementById('orderDoneBtn');
-let orderDraft = null; // copia de trabajo
+let orderDraft = null;
 
 function openOrderModal(){
-  orderDraft = [...sectionOrder];
+  // Siempre renderizar las 4 secciones en el orden guardado (o default si faltara)
+  orderDraft = (Array.isArray(sectionOrder) && sectionOrder.length === 4)
+    ? [...sectionOrder]
+    : [...DEFAULT_ORDER];
   renderOrderRows();
   closeSettingsPopover();
   orderModal.classList.add('open');
@@ -2433,81 +2413,123 @@ function openOrderModal(){
 function closeOrderModal(){
   orderModal.classList.remove('open');
   orderDraft = null;
+  cleanupDragArtifacts();
 }
 function renderOrderRows(){
   orderRows.innerHTML = orderDraft.map(id=>`
-    <div class="order-row" data-id="${id}" tabindex="0">
+    <div class="order-row" data-id="${id}">
       <span class="grip" aria-hidden="true">⠿</span>
       <span class="order-label">${escapeHtml(SECTION_LABELS[id] || id)}</span>
     </div>
   `).join('');
   attachOrderDrag();
 }
-function attachOrderDrag(){
-  let dragEl = null, dragIndex = -1, startY = 0, currentY = 0;
-  const rows = Array.from(orderRows.querySelectorAll('.order-row'));
 
-  function onPointerDown(e){
-    const grip = e.target.closest('.grip');
+let dragState = null;
+
+function cleanupDragArtifacts(){
+  if(!dragState) return;
+  const { ghost, placeholder, pointerMove, pointerUp } = dragState;
+  document.removeEventListener('pointermove', pointerMove);
+  document.removeEventListener('pointerup', pointerUp);
+  document.removeEventListener('pointercancel', pointerUp);
+  if(ghost && ghost.parentNode) ghost.parentNode.removeChild(ghost);
+  if(placeholder && placeholder.parentNode) placeholder.parentNode.removeChild(placeholder);
+  document.body.classList.remove('dragging-order');
+  dragState = null;
+}
+
+function attachOrderDrag(){
+  orderRows.querySelectorAll('.order-row').forEach(row=>{
+    const grip = row.querySelector('.grip');
     if(!grip) return;
-    e.preventDefault();
-    dragEl = grip.closest('.order-row');
-    dragIndex = rows.indexOf(dragEl);
-    startY = e.clientY;
-    currentY = startY;
-    dragEl.classList.add('dragging');
-    dragEl.setPointerCapture && dragEl.setPointerCapture(e.pointerId);
-    window.addEventListener('pointermove', onPointerMove);
-    window.addEventListener('pointerup', onPointerUp);
-    window.addEventListener('pointercancel', onPointerUp);
-  }
-  function onPointerMove(e){
-    if(!dragEl) return;
-    currentY = e.clientY;
-    const dy = currentY - startY;
-    dragEl.style.transform = `translateY(${dy}px)`;
-    // Detectar hermano más cercano al centro del drag
-    const rect = dragEl.getBoundingClientRect();
-    const dragCenter = rect.top + rect.height/2;
-    let target = null;
-    rows.forEach(r=>{
-      if(r === dragEl) return;
-      const rr = r.getBoundingClientRect();
-      const center = rr.top + rr.height/2;
-      if(dragCenter > rr.top && dragCenter < rr.bottom) target = r;
+    grip.addEventListener('pointerdown', (e)=>{
+      if(e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+      e.preventDefault();
+      startOrderDrag(row, e);
     });
+  });
+}
+
+function startOrderDrag(row, downEvent){
+  cleanupDragArtifacts();
+
+  const rowsBefore = Array.from(orderRows.children);
+  const startRect = row.getBoundingClientRect();
+  const offsetY = downEvent.clientY - startRect.top;
+  const rowHeight = startRect.height;
+
+  // Placeholder (hueco) que ocupa el lugar actual de la fila
+  const placeholder = document.createElement('div');
+  placeholder.className = 'order-row placeholder';
+  placeholder.style.height = rowHeight + 'px';
+  placeholder.style.padding = '0';
+  placeholder.style.background = 'transparent';
+  placeholder.style.border = '1px dashed var(--accent)';
+  placeholder.style.borderRadius = '12px';
+  placeholder.style.flex = '0 0 auto';
+
+  // Ocultar la fila original y colocar el placeholder en su lugar
+  row.style.display = 'none';
+  orderRows.insertBefore(placeholder, row);
+
+  // Ghost flotante
+  const ghost = document.createElement('div');
+  ghost.className = 'order-ghost';
+  ghost.innerHTML = `<span class="grip" aria-hidden="true">⠿</span>
+    <span class="order-label">${escapeHtml(SECTION_LABELS[row.dataset.id] || row.dataset.id)}</span>`;
+  ghost.style.width = startRect.width + 'px';
+  ghost.style.height = startRect.height + 'px';
+  document.body.appendChild(ghost);
+
+  document.body.classList.add('dragging-order');
+
+  function positionGhost(clientY){
+    const y = clientY - offsetY;
+    ghost.style.transform = `translate(${startRect.left}px, ${y}px)`;
+  }
+  positionGhost(downEvent.clientY);
+
+  function onPointerMove(e){
+    positionGhost(e.clientY);
+    // Determinar fila destino comparando el centro del ghost con los centros de las filas visibles
+    const ghostRect = ghost.getBoundingClientRect();
+    const ghostCenter = ghostRect.top + ghostRect.height/2;
+    const candidates = Array.from(orderRows.children).filter(el=> el !== placeholder);
+    let target = null;
+    for(const c of candidates){
+      const r = c.getBoundingClientRect();
+      const center = r.top + r.height/2;
+      if(ghostCenter < center){ target = c; break; }
+    }
     if(target){
-      const targetIndex = rows.indexOf(target);
-      // Reordenar visualmente en DOM
-      if(targetIndex < dragIndex){
-        orderRows.insertBefore(dragEl, target);
-      } else {
-        orderRows.insertBefore(dragEl, target.nextSibling);
-      }
-      // Actualizar índice y resetear transform
-      dragIndex = Array.from(orderRows.children).indexOf(dragEl);
-      // Recalcular startY para que el transform no salte
-      const newRect = dragEl.getBoundingClientRect();
-      startY = currentY - (newRect.top - (target ? 0 : 0));
-      dragEl.style.transform = '';
+      if(placeholder.nextSibling !== target) orderRows.insertBefore(placeholder, target);
+    } else {
+      // Al final
+      if(orderRows.lastChild !== placeholder) orderRows.appendChild(placeholder);
     }
   }
   function onPointerUp(){
-    if(!dragEl) return;
-    dragEl.classList.remove('dragging');
-    dragEl.style.transform = '';
-    dragEl = null; dragIndex = -1;
-    window.removeEventListener('pointermove', onPointerMove);
-    window.removeEventListener('pointerup', onPointerUp);
-    window.removeEventListener('pointercancel', onPointerUp);
-    // Reconstruir draft desde el DOM
+    // Restaurar la fila original en la posición del placeholder
+    orderRows.insertBefore(row, placeholder);
+    placeholder.parentNode.removeChild(placeholder);
+    row.style.display = '';
+    ghost.parentNode.removeChild(ghost);
+    document.body.classList.remove('dragging-order');
+    document.removeEventListener('pointermove', onPointerMove);
+    document.removeEventListener('pointerup', onPointerUp);
+    document.removeEventListener('pointercancel', onPointerUp);
+    // Reconstruir orderDraft desde el DOM
     orderDraft = Array.from(orderRows.querySelectorAll('.order-row')).map(r=>r.dataset.id);
+    dragState = null;
   }
 
-  rows.forEach(r=>{
-    const grip = r.querySelector('.grip');
-    grip.addEventListener('pointerdown', onPointerDown);
-  });
+  dragState = {
+    ghost, placeholder, pointerMove: onPointerMove, pointerUp: onPointerUp
+  };
+  document.addEventListener('pointermove', onPointerMove);
+  document.addEventListener('pointerup', onPointerUp);
+  document.addEventListener('pointercancel', onPointerUp);
 }
 
 openOrderModalBtn.addEventListener('click', openOrderModal);
@@ -2515,9 +2537,11 @@ orderCancelBtn.addEventListener('click', closeOrderModal);
 orderModal.addEventListener('click', e=>{ if(e.target===orderModal) closeOrderModal(); });
 orderResetBtn.addEventListener('click', ()=>{
   orderDraft = [...DEFAULT_ORDER];
+  cleanupDragArtifacts();
   renderOrderRows();
 });
 orderDoneBtn.addEventListener('click', ()=>{
+  if(!orderDraft || orderDraft.length !== 4) return;
   sectionOrder = [...orderDraft];
   saveOrder();
   applySectionOrder();
@@ -2525,7 +2549,9 @@ orderDoneBtn.addEventListener('click', ()=>{
   showToast('Orden actualizado', '↕');
 });
 document.addEventListener('keydown', e=>{
-  if(e.key === 'Escape' && orderModal.classList.contains('open')) closeOrderModal();
+  if(e.key === 'Escape' && orderModal.classList.contains('open')){
+    closeOrderModal();
+  }
 });
 
 /* ========== RESTABLECER DE FÁBRICA ========== */
