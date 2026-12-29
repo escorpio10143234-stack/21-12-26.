@@ -199,14 +199,12 @@
   .sp-item .sp-sub{font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .sp-item .sp-chev{flex:0 0 auto;color:var(--muted);font-size:18px;line-height:1}
 
-  /* Peligro al final */
   .sp-danger-wrap{padding:8px 16px 14px;border-top:1px solid rgba(255,255,255,.08)}
   [data-theme="light"] .sp-danger-wrap{border-top-color:rgba(0,0,0,.08)}
   .sp-danger{width:100%;font-size:13px;padding:10px 12px;border-radius:12px;font-weight:700;
     background:rgba(255,92,122,.15);border:1px solid rgba(255,92,122,.4);color:var(--danger)}
   .sp-danger:hover{background:rgba(255,92,122,.25)}
 
-  /* Contenido subpantallas */
   .sp-body{padding:12px 16px 16px}
   .sp-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;
     border-top:1px solid rgba(255,255,255,.08)}
@@ -241,7 +239,6 @@
   .sp-field{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
   .sp-field label{font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.3px;text-transform:uppercase}
 
-  /* Paletas de acento */
   .palette-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
   .palette-btn{
     display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;
@@ -251,7 +248,6 @@
   .palette-swatch{display:inline-flex;width:20px;height:10px;border-radius:999px;overflow:hidden}
   .palette-swatch span{flex:1;height:100%;display:block}
 
-  /* Vista previa mini */
   .mini-preview{
     display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;
     border:1px solid var(--border);background:var(--bg);margin-top:6px;
@@ -268,7 +264,6 @@
     width:16px;height:16px;border-radius:50%;background:var(--accent2);
   }
 
-  /* Lista de materias */
   .subjects-list{display:flex;flex-direction:column;gap:6px;margin-top:8px}
   .subject-item{display:flex;align-items:center;justify-content:space-between;gap:8px;
     padding:8px 10px;border-radius:10px;background:var(--bg);border:1px solid var(--border);
@@ -284,7 +279,6 @@
   .subject-item .s-btn.del:hover{background:rgba(255,92,122,.15);color:var(--danger)}
   .subject-add{display:flex;gap:6px;margin-top:8px}
 
-  /* Scroll indicator */
   .scroll-indicator{
     position:absolute;bottom:10px;right:10px;z-index:5;
     width:36px;height:36px;border-radius:50%;
@@ -334,7 +328,6 @@
   }
   textarea{resize:vertical;min-height:56px}
 
-  /* ===== Toggle "Para esta semana" ===== */
   .week-toggle-row{display:flex;flex-direction:column;gap:6px;margin-top:4px;grid-column:1/-1;
     padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--border)}
   .week-toggle-row .wt-line{display:flex;align-items:center;gap:10px;min-width:0}
@@ -352,7 +345,6 @@
   .week-toggle-preview.ok{color:var(--accent)}
   .week-toggle-preview.warn{color:var(--warn)}
 
-  /* ===== Banner de recordatorios ===== */
   .reminder-banner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-radius:14px;
     background:rgba(22,24,40,.55);border:1px solid rgba(255,255,255,.14);
     box-shadow:0 10px 30px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.08);
@@ -387,7 +379,6 @@
   .ri-tag.soon{background:rgba(255,193,7,.18);color:var(--warn)}
   .ri-tag.exam{background:rgba(34,211,238,.18);color:var(--accent2)}
 
-  /* ===== Formulario ===== */
   .task-form-panel{overflow:hidden;max-height:0;opacity:0;
     transition:max-height .35s ease, opacity .25s ease, margin .25s ease;margin:0}
   .task-form-panel.open{max-height:1400px;opacity:1;margin-bottom:4px}
@@ -400,7 +391,6 @@
   .task-form .actions{grid-column:1/-1;display:flex;justify-content:flex-end;gap:8px}
   @media(max-width:600px){.task-form{grid-template-columns:1fr}}
 
-  /* ===== Búsqueda ===== */
   .search-bar{display:flex;gap:8px;align-items:center;margin-bottom:12px;position:relative}
   .search-bar input{padding-right:34px}
   .search-clear{position:absolute;right:6px;top:50%;transform:translateY(-50%);
@@ -412,7 +402,6 @@
     border:1px dashed var(--border);border-radius:12px;background:var(--bg)}
   .empty-search button{margin-top:8px;font-size:12px;padding:6px 10px}
 
-  /* ===== Kanban ===== */
   .kanban{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
   @media(max-width:800px){.kanban{grid-template-columns:1fr}}
   .col{background:var(--bg);border:1px dashed var(--border);border-radius:12px;padding:10px;min-height:220px;min-width:0}
@@ -447,7 +436,6 @@
   .card-actions button{flex:1;padding:4px;font-size:12px;border-radius:8px;background:var(--bg)}
   .card-actions button:disabled{opacity:.3;cursor:default}
 
-  /* ===== Menú 3 puntos ===== */
   .menu-wrap{position:absolute;top:6px;right:6px;z-index:5}
   .menu-btn{background:transparent;border:none;color:var(--muted);font-size:16px;line-height:1;
     padding:4px 6px;border-radius:8px;cursor:pointer}
@@ -461,7 +449,6 @@
   .menu-dropdown button:hover{background:var(--bg)}
   .menu-dropdown button.danger-item{color:var(--danger)}
 
-  /* ===== Resumen + Doughnut ===== */
   .stats{display:grid;grid-template-columns:repeat(4, minmax(0,1fr));gap:12px}
   .stat{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
     min-width:0;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px 10px}
@@ -488,7 +475,6 @@
   .donut-empty{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.4}
   @media(max-width:520px){.donut-wrap{justify-content:center;text-align:center}.donut-legend{width:100%}}
 
-  /* ===== Horario ===== */
   .schedule-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:8px;min-width:0}
   .schedule-head h2{margin:0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .schedule-head .actions{display:flex;gap:6px;flex:0 0 auto}
@@ -552,7 +538,6 @@
   .schedule-modal h3{margin:0 0 4px;font-size:16px}
   .schedule-modal .subtitle{color:var(--muted);font-size:12px;margin:0 0 14px}
 
-  /* ===== Calendario ===== */
   .cal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap}
   .cal-head .cal-nav{display:flex;gap:6px;align-items:center}
   .cal-head .cal-month{font-weight:700;font-size:15px;min-width:140px;text-align:center;text-transform:capitalize;
@@ -591,7 +576,6 @@
   .cal-event .ev-mark{font-size:9px;flex:0 0 auto}
   .cal-more{font-size:9.5px;color:var(--muted);text-align:left;padding:1px 5px}
 
-  /* ===== Modales ===== */
   .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;
     align-items:center;justify-content:center;z-index:50;padding:16px}
   .modal-backdrop.open{display:flex}
@@ -601,7 +585,6 @@
   .modal .modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
   .modal p{margin:0;color:var(--muted);font-size:14px;line-height:1.45}
 
-  /* ===== Toast ===== */
   .toast-container{position:fixed;bottom:20px;right:20px;display:flex;flex-direction:column;gap:8px;z-index:100}
   .toast{background:var(--panel);border:1px solid var(--accent2);color:var(--text);
     padding:10px 16px;border-radius:12px;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.3);
@@ -611,7 +594,6 @@
   .toast.out{animation:slideOut .25s ease forwards}
   @keyframes slideOut{to{transform:translateX(120%);opacity:0}}
 
-  /* ===== Glass confirm ===== */
   .glass-confirm{position:fixed;left:50%;bottom:24px;transform:translate(-50%, 140%);
     z-index:400;pointer-events:auto;width:min(420px, calc(100vw - 32px));
     padding:16px 18px;border-radius:18px;
@@ -641,7 +623,6 @@
   [data-theme="light"] .glass-confirm .gc-actions button.gc-cancel{color:#b02a45}
   #resetModal{z-index:500}
 
-  /* ===== Móvil ===== */
   @media (max-width:768px){
     header{padding:10px 14px}
     h1{font-size:16px}
@@ -696,7 +677,6 @@
 </head>
 <body class="splash-active">
 
-<!-- Splash -->
 <div id="splash" role="status" aria-label="Bienvenida">
   <div class="splash-icon" aria-hidden="true">📚</div>
   <h1 class="splash-title">Study · Tareas</h1>
@@ -713,9 +693,7 @@
       <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <defs>
           <linearGradient id="gearGrad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#bfdbfe"/>
-            <stop offset="45%" stop-color="#60a5fa"/>
-            <stop offset="100%" stop-color="#6366f1"/>
+            <stop offset="0%" stop-color="#bfdbfe"/><stop offset="45%" stop-color="#60a5fa"/><stop offset="100%" stop-color="#6366f1"/>
           </linearGradient>
           <linearGradient id="gearShine" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stop-color="#ffffff" stop-opacity=".85"/>
@@ -738,7 +716,6 @@
   </div>
 </header>
 
-<!-- Popover de Ajustes -->
 <div class="settings-popover" id="settingsPopover" role="dialog" aria-label="Ajustes" aria-hidden="true">
   <div class="sp-header">
     <button type="button" class="back-btn" id="settingsBack">← Atrás</button>
@@ -750,7 +727,6 @@
 </div>
 
 <main>
-  <!-- Banner de recordatorios -->
   <section id="reminderSection" style="padding:0;border:none;background:transparent">
     <div class="reminder-banner" id="reminderBanner" style="display:none">
       <span class="rb-title">🔔 Recordatorios</span>
@@ -763,7 +739,6 @@
     </div>
   </section>
 
-  <!-- Formulario desplegable -->
   <section id="taskFormPanel" style="padding:0;border:none;background:transparent">
     <div class="task-form-panel" id="taskFormWrap">
       <div class="panel" style="border:1px solid var(--border);border-radius:var(--radius);padding:16px">
@@ -775,15 +750,12 @@
           <label id="customSubjectLabel" style="display:none">Materia personalizada
             <input type="text" id="taskCustomSubject" placeholder="Escribe la materia">
           </label>
-
           <label class="full">Nombre de tarea
             <input type="text" id="taskTitle" placeholder="Nombre de tarea" required>
           </label>
-
           <label class="full">Descripción
             <textarea id="taskDesc" placeholder="Descripción (cómo hacer la tarea, pasos, materiales...)"></textarea>
           </label>
-
           <label>Tipo
             <select id="taskType">
               <option value="tarea">Tarea</option>
@@ -792,7 +764,6 @@
               <option value="exposicion">Exposición</option>
             </select>
           </label>
-
           <label>Fecha (opcional)
             <div class="date-block">
               <input type="text" id="taskDay" inputmode="numeric" maxlength="2" placeholder="dd">
@@ -800,7 +771,6 @@
               <span class="year">/ 27</span>
             </div>
           </label>
-
           <div class="week-toggle-row">
             <div class="wt-line">
               <button type="button" class="week-toggle" id="taskWeekToggle"
@@ -813,7 +783,6 @@
               Actívalo para asignar la próxima fecha según tu horario.
             </div>
           </div>
-
           <div class="actions">
             <button type="button" id="cancelTaskBtn">Cancelar</button>
             <button type="submit" class="primary">+ Añadir</button>
@@ -823,7 +792,6 @@
     </div>
   </section>
 
-  <!-- 1° Horario -->
   <section class="panel" id="schedulePanel" style="display:none">
     <div class="schedule-head">
       <h2>Horario semanal</h2>
@@ -836,7 +804,6 @@
     <div id="scheduleActiveDay"></div>
   </section>
 
-  <!-- 2° Calendario -->
   <section class="panel" id="calendarPanel">
     <h2>Calendario académico</h2>
     <div class="cal-head">
@@ -857,7 +824,6 @@
     <div class="cal-grid" id="calGrid"></div>
   </section>
 
-  <!-- 3° Tablero + búsqueda -->
   <section class="panel" id="kanbanPanel">
     <h2>Tablero de tareas</h2>
     <div class="search-bar">
@@ -875,7 +841,6 @@
     </div>
   </section>
 
-  <!-- 4° Resumen + Doughnut -->
   <section class="panel" id="summaryPanel">
     <h2>Resumen <span class="sub">(total general)</span></h2>
     <div class="stats">
@@ -897,7 +862,6 @@
   </section>
 </main>
 
-<!-- Modal/Onboarding Horario -->
 <div class="schedule-modal-backdrop" id="scheduleModal">
   <div class="schedule-modal" role="dialog" aria-modal="true" aria-labelledby="scheduleModalTitle">
     <h3 id="scheduleModalTitle">Horario semanal</h3>
@@ -910,7 +874,6 @@
   </div>
 </div>
 
-<!-- Modal editar tarea -->
 <div class="modal-backdrop" id="editModal">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="editTitle">
     <h3 id="editTitle">Editar tarea</h3>
@@ -972,7 +935,6 @@
   </div>
 </div>
 
-<!-- Modal eliminar -->
 <div class="modal-backdrop" id="deleteModal">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="deleteTitle">
     <h3 id="deleteTitle">Eliminar tarea</h3>
@@ -984,7 +946,6 @@
   </div>
 </div>
 
-<!-- Modal día del calendario -->
 <div class="modal-backdrop" id="dayModal">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="dayModalTitle">
     <h3 id="dayModalTitle">Día</h3>
@@ -996,7 +957,6 @@
   </div>
 </div>
 
-<!-- Modal Orden de los tableros -->
 <div class="modal-backdrop" id="orderModal">
   <div class="order-modal" role="dialog" aria-modal="true" aria-labelledby="orderModalTitle">
     <h3 id="orderModalTitle">Orden de los tableros</h3>
@@ -1012,7 +972,6 @@
   </div>
 </div>
 
-<!-- Modal confirmación restablecer de fábrica -->
 <div class="modal-backdrop" id="resetModal">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="resetTitle">
     <h3 id="resetTitle">Restablecer de fábrica</h3>
@@ -1024,7 +983,6 @@
   </div>
 </div>
 
-<!-- Glass confirm -->
 <div class="glass-confirm" id="glassConfirm" role="alertdialog" aria-live="assertive" aria-hidden="true">
   <p class="gc-msg" id="gcMsg"></p>
   <div class="gc-actions">
@@ -1058,7 +1016,7 @@ const DEFAULT = {
     compact:false,
     reduceMotion:false,
     soonDays:2,
-    notifLead:'sameDay',          // 'sameDay' | '24h'
+    notifLead:'sameDay',
     onlyExamsDeliveries:false,
     notificationsEnabled:false,
     avisosMovedToSettings:false,
@@ -1066,13 +1024,13 @@ const DEFAULT = {
     scheduleTabs:true,
     scheduleRecess:true,
     autoPair:true,
-    weekToggleDefault:false,      // OFF por defecto
+    weekToggleDefault:false,
     greetingHeader:false,
-    dateFormat:'short'            // 'short' | 'long' | 'iso'
+    dateFormat:'short'
   },
   profile: { name:'', course:'', goal:'' },
   customSubjects: [],
-  subjectMeta: {},  // { [name]: { color, hidden } }
+  subjectMeta: {},
   schedule: null,
   notifCooldown: {}
 };
@@ -1249,7 +1207,6 @@ function formatDateByPref(dateStr){
     const DOW_LONG = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
     return `${DOW_LONG[d.getDay()]} ${d.getDate()} de ${MONTHS_LONG[d.getMonth()]}`;
   }
-  // short
   const wd = DAYS_DATE_SHORT[d.getDay()];
   const mon = MONTHS_SHORT[d.getMonth()];
   return `${wd} ${d.getDate()} de ${mon}`;
@@ -2131,7 +2088,9 @@ function openEditModal(id){
 }
 function closeEditModal(){ editModal.classList.remove('open'); editingId=null; }
 editCancel.addEventListener('click', closeEditModal);
-editModal.addEventListener('click', e=>{ if(e.target===editModal) closeEditModal(); });
+editModal.addEventListener('click', e=>{
+  if(e.target === editModal) closeEditModal();
+});
 editForm.addEventListener('submit', e=>{
   e.preventDefault();
   if(!editingId) return;
@@ -2185,7 +2144,9 @@ let deletingId = null;
 function openDeleteModal(id){ deletingId = id; deleteModal.classList.add('open'); }
 function closeDeleteModal(){ deleteModal.classList.remove('open'); deletingId=null; }
 deleteCancel.addEventListener('click', closeDeleteModal);
-deleteModal.addEventListener('click', e=>{ if(e.target===deleteModal) closeDeleteModal(); });
+deleteModal.addEventListener('click', e=>{
+  if(e.target === deleteModal) closeDeleteModal();
+});
 deleteConfirm.addEventListener('click', ()=>{
   if(!deletingId) return;
   state.tasks = state.tasks.filter(x=>x.id!==deletingId);
@@ -2317,7 +2278,9 @@ function openDayModal(date){
 }
 function closeDayModal(){ dayModal.classList.remove('open'); dayModalDate=null; }
 dayModalClose.addEventListener('click', closeDayModal);
-dayModal.addEventListener('click', e=>{ if(e.target===dayModal) closeDayModal(); });
+dayModal.addEventListener('click', e=>{
+  if(e.target === dayModal) closeDayModal();
+});
 dayModalAdd.addEventListener('click', ()=>{
   const date = dayModalDate;
   closeDayModal();
@@ -2455,8 +2418,7 @@ function updateHeaderGreeting(){
 /* ========== SPLASH REUTILIZABLE ========== */
 function replaySplash(){
   if(document.getElementById('splash')) return;
-  const oldBody = document.body;
-  oldBody.classList.add('splash-active');
+  document.body.classList.add('splash-active');
   const splash = document.createElement('div');
   splash.id = 'splash';
   splash.setAttribute('role','status');
@@ -2491,7 +2453,12 @@ const settingsTitle = document.getElementById('settingsTitle');
 const settingsContent = document.getElementById('settingsContent');
 const scrollIndicator = document.getElementById('scrollIndicator');
 let settingsOpen = false;
-let settingsView = 'main';
+let currentSettingsScreen = 'main';
+
+/* ✅ FIX 1: cortar la propagación de cualquier click dentro del popover.
+   Evita que el listener global "cerrar al hacer clic fuera" dispare el cierre
+   cuando el botón pulsado se reemplaza por un re-render (flashazo). */
+settingsPopover.addEventListener('click', e => e.stopPropagation());
 
 const SETTINGS_ITEMS = [
   { id:'appearance',    title:'Apariencia',           sub:'Temas, colores y modo oscuro.',
@@ -2523,22 +2490,35 @@ function closeSettingsPopover(){
   settingsBtn.setAttribute('aria-expanded','false');
 }
 settingsBtn.addEventListener('click', e=>{
+  e.preventDefault();
   e.stopPropagation();
   if(settingsOpen) closeSettingsPopover(); else openSettingsPopover();
 });
-settingsClose.addEventListener('click', closeSettingsPopover);
+settingsClose.addEventListener('click', e=>{
+  e.preventDefault();
+  e.stopPropagation();
+  closeSettingsPopover();
+});
 document.addEventListener('click', e=>{
   if(!settingsOpen) return;
+  /* ✅ FIX 3: composedPath() + contains() para no disparar con e.target desconectado */
+  const path = (typeof e.composedPath === 'function') ? e.composedPath() : [];
+  if(path.includes(settingsPopover) || path.includes(settingsBtn)) return;
   if(settingsPopover.contains(e.target) || settingsBtn.contains(e.target)) return;
   closeSettingsPopover();
 });
 document.addEventListener('keydown', e=>{
   if(e.key === 'Escape' && settingsOpen) closeSettingsPopover();
 });
-settingsBack.addEventListener('click', ()=>{ renderSettingsView('main'); });
+settingsBack.addEventListener('click', e=>{
+  e.preventDefault();
+  e.stopPropagation();
+  renderSettingsView('main');
+});
 
 function renderSettingsView(view){
-  settingsView = view;
+  /* ✅ FIX 4: estado explícito */
+  currentSettingsScreen = view;
   settingsContent.innerHTML = '';
   if(view === 'main'){
     settingsTitle.textContent = '⚙️ Ajustes';
@@ -2575,10 +2555,16 @@ function renderMainList(){
         <span class="sp-sub">${escapeHtml(item.sub)}</span>
       </span>
       <span class="sp-chev">›</span>`;
-    btn.addEventListener('click', ()=>renderSettingsView(item.id));
+    /* ✅ FIX 2: preventDefault + stopPropagation en cada fila */
+    btn.addEventListener('click', (e)=>{
+      e.preventDefault();
+      e.stopPropagation();
+      renderSettingsView(item.id);
+    });
     list.appendChild(btn);
   });
   settingsContent.appendChild(list);
+
   const dangerWrap = document.createElement('div');
   dangerWrap.className = 'sp-danger-wrap';
   const dangerBtn = document.createElement('button');
@@ -2586,7 +2572,9 @@ function renderMainList(){
   dangerBtn.className = 'sp-danger';
   dangerBtn.id = 'factoryResetBtn';
   dangerBtn.textContent = '🗑️ Restablecer de fábrica';
-  dangerBtn.addEventListener('click', ()=>{
+  dangerBtn.addEventListener('click', (e)=>{
+    e.preventDefault();
+    e.stopPropagation();
     closeSettingsPopover();
     resetModal.classList.add('open');
   });
@@ -2600,7 +2588,9 @@ function updateScrollIndicator(){
   scrollIndicator.classList.toggle('show', hasOverflow && !atBottom && settingsOpen);
 }
 settingsPopover.addEventListener('scroll', updateScrollIndicator);
-scrollIndicator.addEventListener('click', ()=>{
+scrollIndicator.addEventListener('click', (e)=>{
+  e.preventDefault();
+  e.stopPropagation();
   settingsPopover.scrollTo({ top: settingsPopover.scrollHeight, behavior:'smooth' });
 });
 
@@ -2646,14 +2636,14 @@ function renderAppearance(){
   `;
   settingsContent.appendChild(body);
 
-  // Paletas
   const paletteRow = body.querySelector('#paletteRow');
   ACCENT_PALETTES.forEach(p=>{
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'palette-btn' + (state.settings.accentPalette===p.id?' active':'');
     b.innerHTML = `<span class="palette-swatch"><span style="background:${p.swatch[0]}"></span><span style="background:${p.swatch[1]}"></span></span>${escapeHtml(p.name)}`;
-    b.addEventListener('click', ()=>{
+    b.addEventListener('click', (e)=>{
+      e.preventDefault(); e.stopPropagation();
       state.settings.accentPalette = p.id;
       state.settings.accent = p.accent;
       state.settings.accent2 = p.accent2;
@@ -2664,7 +2654,10 @@ function renderAppearance(){
   });
 
   const tg = body.querySelector('#subThemeToggle');
-  tg.addEventListener('click', ()=>{ toggleTheme(); renderAppearance(); });
+  tg.addEventListener('click', (e)=>{
+    e.preventDefault(); e.stopPropagation();
+    toggleTheme(); renderAppearance();
+  });
   tg.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); tg.click(); } });
 
   body.querySelector('#subAccent').addEventListener('input', e=>{
@@ -2678,12 +2671,14 @@ function renderAppearance(){
     applyTheme(); save();
   });
   const cTg = body.querySelector('#subCompact');
-  cTg.addEventListener('click', ()=>{
+  cTg.addEventListener('click', (e)=>{
+    e.preventDefault(); e.stopPropagation();
     state.settings.compact = !state.settings.compact;
     save(); applyTheme(); renderAppearance();
   });
   const rmTg = body.querySelector('#subReduceMotion');
-  rmTg.addEventListener('click', ()=>{
+  rmTg.addEventListener('click', (e)=>{
+    e.preventDefault(); e.stopPropagation();
     state.settings.reduceMotion = !state.settings.reduceMotion;
     save(); applyTheme(); renderAppearance();
   });
@@ -2722,13 +2717,15 @@ function renderNotifications(){
   `;
   settingsContent.appendChild(body);
   const tg = body.querySelector('#subNotifToggle');
-  tg.addEventListener('click', ()=>{
+  tg.addEventListener('click', (e)=>{
+    e.preventDefault(); e.stopPropagation();
     const isOn = !!state.settings.notificationsEnabled && notifPermission() === 'granted';
     if(isOn) disableNotifications(); else requestAndEnableNotifications();
     renderNotifications();
   });
   tg.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); tg.click(); } });
-  body.querySelector('#subOpenReminders').addEventListener('click', ()=>{
+  body.querySelector('#subOpenReminders').addEventListener('click', (e)=>{
+    e.preventDefault(); e.stopPropagation();
     closeSettingsPopover();
     const { late, soon, exams } = classifyReminders();
     renderReminderList([...late, ...soon, ...exams]);
@@ -2741,7 +2738,8 @@ function renderNotifications(){
     save();
   });
   const oeTg = body.querySelector('#subOnlyExams');
-  oeTg.addEventListener('click', ()=>{
+  oeTg.addEventListener('click', (e)=>{
+    e.preventDefault(); e.stopPropagation();
     state.settings.onlyExamsDeliveries = !state.settings.onlyExamsDeliveries;
     save(); renderNotifications();
   });
@@ -2784,7 +2782,8 @@ function renderSubjects(){
       </div>`;
     }).join('') || '<div class="sp-sub">Sin materias</div>';
     listEl.querySelectorAll('[data-hide]').forEach(btn=>{
-      btn.addEventListener('click', ()=>{
+      btn.addEventListener('click', (e)=>{
+        e.preventDefault(); e.stopPropagation();
         const s = btn.dataset.hide;
         state.subjectMeta[s] = state.subjectMeta[s] || {};
         state.subjectMeta[s].hidden = !state.subjectMeta[s].hidden;
@@ -2792,7 +2791,8 @@ function renderSubjects(){
       });
     });
     listEl.querySelectorAll('[data-rename]').forEach(btn=>{
-      btn.addEventListener('click', ()=>{
+      btn.addEventListener('click', (e)=>{
+        e.preventDefault(); e.stopPropagation();
         const oldName = btn.dataset.rename;
         const newName = prompt('Nuevo nombre para la materia:', oldName);
         if(!newName || !newName.trim() || newName.trim() === oldName) return;
@@ -2800,16 +2800,13 @@ function renderSubjects(){
         const meta = {...(state.subjectMeta[oldName]||{})};
         delete state.subjectMeta[oldName];
         state.subjectMeta[nn] = meta;
-        // Base: no se puede renombrar realmente; solo personalizadas
         if(BASE_SUBJECTS.includes(oldName)){
-          // Añadir como personalizada y ocultar la base
           if(!state.customSubjects.includes(nn)) state.customSubjects.push(nn);
           state.subjectMeta[oldName] = {...(state.subjectMeta[oldName]||{}), hidden:true};
         } else {
           const idx = state.customSubjects.indexOf(oldName);
           if(idx >= 0) state.customSubjects[idx] = nn;
         }
-        // Actualizar tareas y horario
         state.tasks.forEach(t=>{ if(t.subject === oldName) t.subject = nn; });
         if(state.schedule){
           DAYS.forEach(d=>{
@@ -2823,7 +2820,8 @@ function renderSubjects(){
       });
     });
     listEl.querySelectorAll('[data-del]').forEach(btn=>{
-      btn.addEventListener('click', ()=>{
+      btn.addEventListener('click', (e)=>{
+        e.preventDefault(); e.stopPropagation();
         const s = btn.dataset.del;
         if(BASE_SUBJECTS.includes(s)){
           state.subjectMeta[s] = state.subjectMeta[s] || {};
@@ -2846,7 +2844,8 @@ function renderSubjects(){
     });
   }
   renderList();
-  body.querySelector('#addSubjectBtn').addEventListener('click', ()=>{
+  body.querySelector('#addSubjectBtn').addEventListener('click', (e)=>{
+    e.preventDefault(); e.stopPropagation();
     const inp = body.querySelector('#newSubjectInput');
     const val = (inp.value || '').trim();
     if(!val){ showToast('Escribe el nombre de la materia', '⚠️'); return; }
@@ -2859,7 +2858,8 @@ function renderSubjects(){
     renderSubjects();
     showToast('Materia añadida', '✅');
   });
-  body.querySelector('#cleanUnusedBtn').addEventListener('click', ()=>{
+  body.querySelector('#cleanUnusedBtn').addEventListener('click', (e)=>{
+    e.preventDefault(); e.stopPropagation();
     const used = new Set();
     if(state.schedule){
       DAYS.forEach(d=>PERIODS.forEach(p=>{
@@ -2913,7 +2913,8 @@ function renderOrganization(){
     </div>
   `;
   settingsContent.appendChild(body);
-  body.querySelector('#subOpenOrder').addEventListener('click', ()=>{
+  body.querySelector('#subOpenOrder').addEventListener('click', (e)=>{
+    e.preventDefault(); e.stopPropagation();
     closeSettingsPopover(); openOrderModal();
   });
   body.querySelector('#subWeekStart').addEventListener('change', e=>{
@@ -2921,17 +2922,20 @@ function renderOrganization(){
     save(); renderCalendar();
   });
   const tabsTg = body.querySelector('#subTabsToggle');
-  tabsTg.addEventListener('click', ()=>{
+  tabsTg.addEventListener('click', (e)=>{
+    e.preventDefault(); e.stopPropagation();
     state.settings.scheduleTabs = !state.settings.scheduleTabs;
     save(); renderScheduleView(); renderOrganization();
   });
   const recTg = body.querySelector('#subRecessToggle');
-  recTg.addEventListener('click', ()=>{
+  recTg.addEventListener('click', (e)=>{
+    e.preventDefault(); e.stopPropagation();
     state.settings.scheduleRecess = !state.settings.scheduleRecess;
     save(); renderScheduleView(); renderOrganization();
   });
   const pairTg = body.querySelector('#subAutoPairToggle');
-  pairTg.addEventListener('click', ()=>{
+  pairTg.addEventListener('click', (e)=>{
+    e.preventDefault(); e.stopPropagation();
     state.settings.autoPair = !state.settings.autoPair;
     save(); renderOrganization();
   });
@@ -2976,7 +2980,8 @@ function renderProfile(){
   `;
   settingsContent.appendChild(body);
   const gTg = body.querySelector('#subGreetingToggle');
-  gTg.addEventListener('click', ()=>{
+  gTg.addEventListener('click', (e)=>{
+    e.preventDefault(); e.stopPropagation();
     state.settings.greetingHeader = !state.settings.greetingHeader;
     save(); updateHeaderGreeting(); renderProfile();
   });
@@ -2984,7 +2989,8 @@ function renderProfile(){
     state.settings.dateFormat = e.target.value;
     save(); refreshAllWeekPreviews();
   });
-  body.querySelector('#profileSave').addEventListener('click', ()=>{
+  body.querySelector('#profileSave').addEventListener('click', (e)=>{
+    e.preventDefault(); e.stopPropagation();
     state.profile.name = body.querySelector('#profileName').value.trim();
     state.profile.course = body.querySelector('#profileCourse').value.trim();
     state.profile.goal = body.querySelector('#profileGoal').value.trim();
@@ -3009,11 +3015,13 @@ function renderAbout(){
     <div id="guideBox" class="sp-sub" style="display:none;margin-top:8px;line-height:1.5"></div>
   `;
   settingsContent.appendChild(body);
-  body.querySelector('#subReplayIntro').addEventListener('click', ()=>{
+  body.querySelector('#subReplayIntro').addEventListener('click', (e)=>{
+    e.preventDefault(); e.stopPropagation();
     closeSettingsPopover();
     replaySplash();
   });
-  body.querySelector('#subGuide').addEventListener('click', ()=>{
+  body.querySelector('#subGuide').addEventListener('click', (e)=>{
+    e.preventDefault(); e.stopPropagation();
     const gb = body.querySelector('#guideBox');
     if(gb.style.display === 'none' || !gb.style.display){
       gb.style.display = 'block';
@@ -3144,14 +3152,22 @@ function startOrderDrag(row, downEvent){
   document.addEventListener('pointerup', onPointerUp);
   document.addEventListener('pointercancel', onPointerUp);
 }
-orderCancelBtn.addEventListener('click', closeOrderModal);
-orderModal.addEventListener('click', e=>{ if(e.target===orderModal) closeOrderModal(); });
-orderResetBtn.addEventListener('click', ()=>{
+orderCancelBtn.addEventListener('click', (e)=>{
+  e.preventDefault(); e.stopPropagation();
+  closeOrderModal();
+});
+orderModal.addEventListener('click', e=>{
+  /* ✅ FIX 5: cierre estricto solo al pulsar el backdrop */
+  if(e.target === orderModal) closeOrderModal();
+});
+orderResetBtn.addEventListener('click', (e)=>{
+  e.preventDefault(); e.stopPropagation();
   orderDraft = [...DEFAULT_ORDER];
   cleanupDragArtifacts();
   renderOrderRows();
 });
-orderDoneBtn.addEventListener('click', ()=>{
+orderDoneBtn.addEventListener('click', (e)=>{
+  e.preventDefault(); e.stopPropagation();
   if(!orderDraft || orderDraft.length !== 4) return;
   sectionOrder = [...orderDraft];
   saveOrder();
@@ -3167,9 +3183,16 @@ document.addEventListener('keydown', e=>{
 const resetModal = document.getElementById('resetModal');
 const resetCancel = document.getElementById('resetCancel');
 const resetConfirm = document.getElementById('resetConfirm');
-resetCancel.addEventListener('click', ()=>resetModal.classList.remove('open'));
-resetModal.addEventListener('click', e=>{ if(e.target===resetModal) resetModal.classList.remove('open'); });
-resetConfirm.addEventListener('click', ()=>{
+resetCancel.addEventListener('click', (e)=>{
+  e.preventDefault(); e.stopPropagation();
+  resetModal.classList.remove('open');
+});
+resetModal.addEventListener('click', e=>{
+  /* ✅ FIX 5: cierre estricto solo al pulsar el backdrop */
+  if(e.target === resetModal) resetModal.classList.remove('open');
+});
+resetConfirm.addEventListener('click', (e)=>{
+  e.preventDefault(); e.stopPropagation();
   try{
     Object.keys(localStorage).forEach(k=>{
       if(k === KEY || k === ORDER_KEY || k.startsWith('studyhub') || k.startsWith('study_tareas')) {
