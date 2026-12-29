@@ -134,41 +134,76 @@
     .settings-btn:hover svg,.settings-btn:focus-visible svg{transform:none !important}
   }
 
-  /* ===== Popover de Ajustes ===== */
+  /* ===== Popover de Ajustes (rediseñado tipo app nativa) ===== */
   .settings-popover{
     position:absolute;top:60px;right:20px;z-index:300;
-    width:min(340px, calc(100vw - 32px));
-    max-height:calc(100vh - 90px);overflow-y:auto;
-    background:rgba(22,24,40,.78);
+    width:min(360px, calc(100vw - 32px));
+    max-height:calc(100vh - 90px);
+    overflow-y:auto;overflow-x:hidden;
+    background:rgba(22,24,40,.86);
     border:1px solid rgba(160,170,255,.25);
-    border-radius:16px;
+    border-radius:18px;
     box-shadow:0 20px 50px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.08);
     backdrop-filter:blur(18px) saturate(140%);
     -webkit-backdrop-filter:blur(18px) saturate(140%);
     color:#f2f4ff;
-    padding:14px;
+    padding:0;
     opacity:0;transform:translateY(-8px) scale(.98);pointer-events:none;
     transition:opacity .18s ease, transform .18s ease;
   }
   .settings-popover.open{opacity:1;transform:translateY(0) scale(1);pointer-events:auto}
   [data-theme="light"] .settings-popover{
-    background:rgba(255,255,255,.88);
+    background:rgba(255,255,255,.94);
     border-color:rgba(91,61,245,.22);
     color:#1a1d2e;
     box-shadow:0 20px 50px rgba(40,60,120,.25), inset 0 1px 0 rgba(255,255,255,.9);
   }
-  .settings-popover h3{
-    margin:0 0 10px;font-size:14px;letter-spacing:.3px;display:flex;align-items:center;justify-content:space-between;
+  .settings-popover .sp-header{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:14px 16px 10px;
+    border-bottom:1px solid rgba(255,255,255,.08);
+    position:sticky;top:0;background:inherit;z-index:2;
   }
+  [data-theme="light"] .settings-popover .sp-header{border-bottom-color:rgba(0,0,0,.08)}
+  .settings-popover .sp-header h3{margin:0;font-size:15px;letter-spacing:.3px;display:flex;align-items:center;gap:8px}
+  .settings-popover .sp-header .back-btn{
+    background:transparent;border:none;color:inherit;font-size:14px;padding:4px 8px;border-radius:8px;
+    display:none;align-items:center;gap:4px;
+  }
+  .settings-popover .sp-header .back-btn.show{display:inline-flex}
+  .settings-popover .sp-header .back-btn:hover{background:rgba(255,255,255,.1)}
   .settings-popover .close-x{
     background:transparent;border:none;color:inherit;font-size:16px;padding:2px 6px;border-radius:8px;
   }
   .settings-popover .close-x:hover{background:rgba(255,255,255,.1)}
-  .sp-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid rgba(255,255,255,.08)}
+
+  .sp-list{padding:8px 0 12px}
+  .sp-item{
+    display:flex;align-items:center;gap:12px;
+    padding:12px 16px;cursor:pointer;border:none;background:transparent;width:100%;
+    color:inherit;text-align:left;
+    border-bottom:1px solid rgba(255,255,255,.05);
+    transition:background .15s;
+  }
+  .sp-item:last-child{border-bottom:none}
+  .sp-item:hover{background:rgba(255,255,255,.06)}
+  .sp-item:active{background:rgba(255,255,255,.1)}
+  [data-theme="light"] .sp-item{border-bottom-color:rgba(0,0,0,.05)}
+  [data-theme="light"] .sp-item:hover{background:rgba(0,0,0,.04)}
+  .sp-item .sp-ic{flex:0 0 24px;width:24px;height:24px;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+  .sp-item .sp-ic svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+  .sp-item .sp-tx{flex:1;min-width:0}
+  .sp-item .sp-title{font-size:14px;font-weight:600;color:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sp-item .sp-sub{font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sp-item .sp-chev{flex:0 0 auto;color:var(--muted);font-size:18px;line-height:1}
+
+  /* Contenido subpantallas */
+  .sp-body{padding:12px 16px 16px}
+  .sp-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid rgba(255,255,255,.08)}
   .sp-row:first-of-type{border-top:none}
   [data-theme="light"] .sp-row{border-top-color:rgba(0,0,0,.08)}
   .sp-label{font-size:13px;font-weight:600}
-  .sp-sub{font-size:11px;opacity:.7}
+  .sp-sub{font-size:11px;color:var(--muted)}
   .sp-toggle{
     position:relative;width:44px;height:24px;border-radius:999px;background:rgba(255,255,255,.15);
     border:1px solid rgba(255,255,255,.2);cursor:pointer;transition:.15s;flex:0 0 auto;
@@ -180,14 +215,51 @@
   .sp-toggle.on{background:linear-gradient(135deg, #7c5cff, #22d3ee);border-color:transparent}
   .sp-toggle.on::after{transform:translateX(20px)}
   [data-theme="light"] .sp-toggle{background:rgba(0,0,0,.1);border-color:rgba(0,0,0,.15)}
-  .sp-btn{font-size:12px;padding:6px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.2);
-          background:rgba(255,255,255,.08);color:inherit}
+  .sp-btn{font-size:12px;padding:7px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.2);
+          background:rgba(255,255,255,.08);color:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .sp-btn:hover{background:rgba(255,255,255,.16)}
   [data-theme="light"] .sp-btn{background:rgba(0,0,0,.04);border-color:rgba(0,0,0,.12)}
+  .sp-btn.danger{background:rgba(255,92,122,.15);border-color:rgba(255,92,122,.4);color:var(--danger);font-weight:700}
   .sp-state{font-size:11px;padding:2px 8px;border-radius:999px;font-weight:700}
   .sp-state.granted{background:rgba(34,197,94,.2);color:#22c55e}
   .sp-state.denied{background:rgba(255,92,122,.2);color:var(--danger)}
   .sp-state.default{background:rgba(154,160,195,.2);color:var(--muted)}
+  .sp-input, .sp-select{
+    width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--border);
+    background:var(--bg);color:var(--text);font-size:13px;font-family:inherit;
+  }
+  .sp-input:focus, .sp-select:focus{outline:2px solid var(--accent);outline-offset:1px}
+  .sp-select{
+    appearance:none;-webkit-appearance:none;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path d='M2 4l4 4 4-4' stroke='%239aa0c3' stroke-width='1.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+    background-repeat:no-repeat;background-position:right 10px center;padding-right:28px;
+  }
+  .sp-field{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+  .sp-field label{font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.3px;text-transform:uppercase}
+
+  /* Lista de materias */
+  .subjects-list{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+  .subject-item{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:8px 10px;border-radius:10px;background:var(--bg);border:1px solid var(--border);
+    font-size:13px;min-width:0;
+  }
+  .subject-item .s-name{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .subject-item .s-del{
+    background:transparent;border:none;color:var(--danger);font-size:14px;padding:2px 6px;border-radius:6px;
+  }
+  .subject-item .s-del:hover{background:rgba(255,92,122,.15)}
+  .subject-add{display:flex;gap:6px;margin-top:8px}
+
+  /* Scroll indicator */
+  .scroll-indicator{
+    position:absolute;bottom:10px;right:10px;z-index:5;
+    width:36px;height:36px;border-radius:50%;
+    background:rgba(124,92,255,.85);border:1px solid rgba(255,255,255,.25);
+    color:#fff;font-size:18px;display:none;align-items:center;justify-content:center;
+    box-shadow:0 8px 24px rgba(0,0,0,.4);cursor:pointer;
+  }
+  .scroll-indicator.show{display:flex}
 
   /* ===== Modal Orden de los tableros ===== */
   #orderModal{z-index:600}
@@ -248,34 +320,22 @@
 
   /* ===== Interruptor "Para esta semana" ===== */
   .week-toggle-row{
-    display:flex;flex-direction:column;gap:6px;margin-top:4px;
-    grid-column:1/-1;
-    padding:10px 12px;border-radius:12px;
-    background:var(--bg);border:1px solid var(--border);
+    display:flex;flex-direction:column;gap:6px;margin-top:4px;grid-column:1/-1;
+    padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--border);
   }
   .week-toggle-row .wt-line{display:flex;align-items:center;gap:10px;min-width:0}
   .week-toggle{
-    position:relative;flex:0 0 auto;
-    width:46px;height:26px;border-radius:999px;
-    background:rgba(255,255,255,.14);
-    border:1px solid rgba(255,255,255,.18);
-    cursor:pointer;transition:background .2s ease, border-color .2s ease;
-    padding:0;
+    position:relative;flex:0 0 auto;width:46px;height:26px;border-radius:999px;
+    background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.18);
+    cursor:pointer;transition:background .2s ease, border-color .2s ease;padding:0;
   }
   [data-theme="light"] .week-toggle{background:rgba(0,0,0,.08);border-color:rgba(0,0,0,.12)}
   .week-toggle .wt-knob{
-    position:absolute;top:2px;left:2px;
-    width:20px;height:20px;border-radius:50%;
-    background:#ffffff;
-    box-shadow:0 2px 6px rgba(0,0,0,.35);
-    transition:transform .2s ease;
+    position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;
+    background:#ffffff;box-shadow:0 2px 6px rgba(0,0,0,.35);transition:transform .2s ease;
   }
-  .week-toggle.on{
-    background:linear-gradient(135deg, #7c5cff 0%, #22d3ee 100%);
-    border-color:transparent;
-  }
+  .week-toggle.on{background:linear-gradient(135deg, #7c5cff 0%, #22d3ee 100%);border-color:transparent}
   .week-toggle.on .wt-knob{transform:translateX(20px)}
-  .week-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   .week-toggle-label{font-size:12px;font-weight:600;color:var(--text);min-width:0;
                      white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .week-toggle-preview{font-size:11px;color:var(--muted);min-width:0;line-height:1.35}
@@ -416,151 +476,94 @@
     background:var(--bg);border:1px solid var(--border);border-radius:12px;
     padding:12px 10px;
   }
-  .stat b{
-    font-variant-numeric:tabular-nums;
-    font-size:clamp(1.25rem, 5vw, 1.75rem);
-    font-weight:700;line-height:1.1;margin:0;
-  }
-  .stat span{
-    font-size:clamp(0.72rem, 2.8vw, 0.85rem);
-    line-height:1.25;margin-top:4px;
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;
-    color:var(--muted);
-  }
-  @media (max-width:480px){
-    .stats{grid-template-columns:repeat(2, minmax(0,1fr));gap:10px}
-  }
+  .stat b{font-variant-numeric:tabular-nums;font-size:clamp(1.25rem, 5vw, 1.75rem);
+    font-weight:700;line-height:1.1;margin:0}
+  .stat span{font-size:clamp(0.72rem, 2.8vw, 0.85rem);line-height:1.25;margin-top:4px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;color:var(--muted)}
+  @media (max-width:480px){.stats{grid-template-columns:repeat(2, minmax(0,1fr));gap:10px}}
 
-  .donut-wrap{
-    display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin-top:14px;
-    background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px;
-  }
-  .donut-canvas-box{
-    position:relative;
-    aspect-ratio:1 / 1;
-    width:clamp(132px, 38vw, 190px);
-    height:auto;
-    margin:0 auto;
-    max-width:100%;min-width:0;
-    flex:0 0 auto;
-  }
+  .donut-wrap{display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin-top:14px;
+    background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px}
+  .donut-canvas-box{position:relative;aspect-ratio:1 / 1;width:clamp(132px, 38vw, 190px);height:auto;
+    margin:0 auto;max-width:100%;min-width:0;flex:0 0 auto}
   .donut-canvas-box canvas{width:100%;height:100%;display:block}
-  .donut-center{
-    position:absolute;inset:0;display:flex;flex-direction:column;
-    align-items:center;justify-content:center;pointer-events:none;text-align:center;
-    padding:10%;
-  }
-  .donut-center .pct{
-    font-size:clamp(1.1rem, 4.2vw, 1.65rem);
-    font-weight:700;line-height:1.1;color:var(--text);white-space:nowrap;
-  }
-  .donut-center .lbl{
-    font-size:clamp(0.68rem, 2.5vw, 0.85rem);
-    color:var(--muted);margin-top:4px;text-transform:uppercase;letter-spacing:.6px;white-space:nowrap;
-  }
+  .donut-center{position:absolute;inset:0;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;pointer-events:none;text-align:center;padding:10%}
+  .donut-center .pct{font-size:clamp(1.1rem, 4.2vw, 1.65rem);font-weight:700;line-height:1.1;color:var(--text);white-space:nowrap}
+  .donut-center .lbl{font-size:clamp(0.68rem, 2.5vw, 0.85rem);color:var(--muted);margin-top:4px;
+    text-transform:uppercase;letter-spacing:.6px;white-space:nowrap}
   .donut-legend{flex:1;min-width:160px;display:flex;flex-direction:column;gap:8px}
   .legend-item{display:flex;align-items:center;gap:8px;font-size:13px}
   .legend-dot{width:12px;height:12px;border-radius:50%;flex:0 0 auto}
   .legend-item .name{color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
   .legend-item .count{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums}
   .donut-empty{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.4}
-  @media(max-width:520px){
-    .donut-wrap{justify-content:center;text-align:center}
-    .donut-legend{width:100%}
-  }
+  @media(max-width:520px){.donut-wrap{justify-content:center;text-align:center}.donut-legend{width:100%}}
 
   /* ===== Horario (pestañas por día) ===== */
   .schedule-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:8px;min-width:0}
   .schedule-head h2{margin:0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .schedule-head .actions{display:flex;gap:6px;flex:0 0 auto}
   .schedule-head .actions button{font-size:12px;padding:6px 10px}
-  .schedule-tabs{
-    display:flex;gap:6px;margin-bottom:12px;
-    overflow-x:auto;overflow-y:hidden;padding-bottom:4px;
-    -webkit-overflow-scrolling:touch;scrollbar-width:thin;
-  }
+  .schedule-tabs{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto;overflow-y:hidden;padding-bottom:4px;
+    -webkit-overflow-scrolling:touch;scrollbar-width:thin}
   .schedule-tabs::-webkit-scrollbar{height:6px}
   .schedule-tabs::-webkit-scrollbar-thumb{background:var(--border);border-radius:999px}
-  .schedule-tab{
-    flex:0 0 auto;padding:6px 12px;border-radius:999px;
-    font-size:12px;font-weight:700;letter-spacing:.4px;
-    background:var(--bg);border:1px solid var(--border);color:var(--muted);
-    white-space:nowrap;cursor:pointer;
-    transition:background .15s, color .15s, border-color .15s;
-  }
+  .schedule-tab{flex:0 0 auto;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.4px;
+    background:var(--bg);border:1px solid var(--border);color:var(--muted);white-space:nowrap;cursor:pointer;
+    transition:background .15s, color .15s, border-color .15s}
   .schedule-tab:hover{border-color:var(--accent);color:var(--text)}
   .schedule-tab.active{background:var(--accent);border-color:var(--accent);color:#fff}
   .schedule-tab .today-dot{display:inline-block;width:6px;height:6px;border-radius:50%;
     background:var(--accent2);margin-left:6px;vertical-align:middle}
 
   .schedule-active-day{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:10px}
-  .schedule-active-head{
-    display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;
-    margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid var(--border);
-  }
+  .schedule-active-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;
+    margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid var(--border)}
   .schedule-active-head .name{font-weight:700;font-size:14px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .schedule-active-head .badge{font-size:10px;padding:2px 8px;border-radius:999px;
     background:rgba(124,92,255,.18);color:var(--accent);white-space:nowrap}
   .schedule-rows{display:flex;flex-direction:column;gap:6px}
   .schedule-row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
   .schedule-row .p{font-size:11px;font-weight:700;color:var(--muted);width:24px;flex:0 0 24px;text-align:center}
-  .schedule-row .s{
-    flex:1;min-width:0;text-align:center;font-size:clamp(0.8rem,3.3vw,0.95rem);
-    background:var(--panel);border:1px solid var(--border);border-radius:8px;
-    padding:6px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-  }
+  .schedule-row .s{flex:1;min-width:0;text-align:center;font-size:clamp(0.8rem,3.3vw,0.95rem);
+    background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:6px 8px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .schedule-row .s.empty{color:var(--muted);font-style:italic;font-size:11px}
-  .schedule-recess{
-    display:flex;align-items:center;justify-content:center;gap:8px;
-    margin:2px 0;min-height:30px;padding:4px 8px;border-radius:999px;
+  .schedule-recess{display:flex;align-items:center;justify-content:center;gap:8px;margin:2px 0;
+    min-height:30px;padding:4px 8px;border-radius:999px;
     background:linear-gradient(90deg, transparent, rgba(124,92,255,.18), transparent);
-    border:1px solid rgba(124,92,255,.25);
-    color:var(--muted);font-size:clamp(0.72rem,2.8vw,0.85rem);
-    letter-spacing:.8px;text-transform:uppercase;font-weight:700;
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-  }
+    border:1px solid rgba(124,92,255,.25);color:var(--muted);font-size:clamp(0.72rem,2.8vw,0.85rem);
+    letter-spacing:.8px;text-transform:uppercase;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   [data-theme="light"] .schedule-recess{background:linear-gradient(90deg, transparent, rgba(91,61,245,.12), transparent)}
 
   .schedule-editor{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}
-  .schedule-editor th, .schedule-editor td{
-    border:1px solid var(--border);padding:4px;text-align:center;vertical-align:middle;min-width:0;
-  }
+  .schedule-editor th, .schedule-editor td{border:1px solid var(--border);padding:4px;text-align:center;vertical-align:middle;min-width:0}
   .schedule-editor th{background:var(--bg);color:var(--muted);font-weight:600;font-size:11px;
-                      text-transform:uppercase;letter-spacing:.5px;padding:6px 4px;
-                      white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    text-transform:uppercase;letter-spacing:.5px;padding:6px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .schedule-editor td.period{background:var(--bg);color:var(--muted);font-weight:700;width:42px}
   .schedule-editor select{font-size:12px;padding:6px 8px;padding-right:24px;border-radius:8px;
-                          max-width:100%;box-sizing:border-box;text-overflow:ellipsis}
-  .schedule-editor .custom-input{
-    margin-top:4px;font-size:11px;padding:4px 6px;border-radius:6px;display:none;
-    max-width:100%;box-sizing:border-box;
-  }
+    max-width:100%;box-sizing:border-box;text-overflow:ellipsis}
+  .schedule-editor .custom-input{margin-top:4px;font-size:11px;padding:4px 6px;border-radius:6px;display:none;
+    max-width:100%;box-sizing:border-box}
   .schedule-editor .custom-input.show{display:block}
-  .schedule-editor tr.recess td{
-    background:rgba(124,92,255,.10);
-    color:var(--muted);font-style:italic;font-size:12px;
-    letter-spacing:.8px;text-transform:uppercase;
-    padding:6px 10px;height:auto;min-height:30px;
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-  }
+  .schedule-editor tr.recess td{background:rgba(124,92,255,.10);color:var(--muted);font-style:italic;font-size:12px;
+    letter-spacing:.8px;text-transform:uppercase;padding:6px 10px;height:auto;min-height:30px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   [data-theme="light"] .schedule-editor tr.recess td{background:rgba(91,61,245,.08)}
-  .recess-line{
-    display:inline-flex;align-items:center;justify-content:center;gap:8px;
-    width:100%;font-size:clamp(0.72rem, 2.8vw, 0.85rem);
-    padding:4px 8px;border-radius:999px;
+  .recess-line{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;
+    font-size:clamp(0.72rem, 2.8vw, 0.85rem);padding:4px 8px;border-radius:999px;
     background:linear-gradient(90deg, transparent, rgba(124,92,255,.18), transparent);
-    border:1px solid rgba(124,92,255,.25);
-    color:var(--muted);
-  }
+    border:1px solid rgba(124,92,255,.25);color:var(--muted)}
   .recess-line .r-ic{opacity:.85}
   .recess-line .r-txt{letter-spacing:1px;text-transform:uppercase;font-weight:700}
   .editor-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
 
   .schedule-modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;
-                           align-items:flex-start;justify-content:center;z-index:150;padding:20px;overflow:auto}
+    align-items:flex-start;justify-content:center;z-index:150;padding:20px;overflow:auto}
   .schedule-modal-backdrop.open{display:flex}
   .schedule-modal{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);
-                  width:100%;max-width:980px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+    width:100%;max-width:980px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
   .schedule-modal h3{margin:0 0 4px;font-size:16px}
   .schedule-modal .subtitle{color:var(--muted);font-size:12px;margin:0 0 14px}
 
@@ -568,47 +571,33 @@
   .cal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap}
   .cal-head .cal-nav{display:flex;gap:6px;align-items:center}
   .cal-head .cal-month{font-weight:700;font-size:15px;min-width:140px;text-align:center;text-transform:capitalize;
-                      white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .cal-filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-  .cal-filter{
-    font-size:11px;padding:4px 9px;border-radius:999px;cursor:pointer;
+  .cal-filter{font-size:11px;padding:4px 9px;border-radius:999px;cursor:pointer;
     border:1px solid var(--border);background:var(--bg);color:var(--muted);
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;
-  }
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
   .cal-filter.active{color:#fff;border-color:transparent}
   .cal-filter[data-type="tarea"].active{background:var(--accent)}
   .cal-filter[data-type="examen"].active{background:var(--danger)}
   .cal-filter[data-type="entrega"].active{background:var(--warn)}
   .cal-filter[data-type="exposicion"].active{background:var(--accent2)}
-  .cal-grid{
-    display:grid;grid-template-columns:repeat(7,1fr);
-    gap:1px;background:var(--border);border:1px solid var(--border);border-radius:10px;overflow:hidden;
-  }
-  .cal-dow{
-    background:var(--panel);color:var(--muted);font-size:10px;font-weight:700;
-    text-transform:uppercase;letter-spacing:.5px;text-align:center;padding:6px 0;
-  }
-  .cal-cell{
-    background:var(--panel);min-height:96px;padding:6px 6px 5px;cursor:pointer;
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:var(--border);
+    border:1px solid var(--border);border-radius:10px;overflow:hidden}
+  .cal-dow{background:var(--panel);color:var(--muted);font-size:10px;font-weight:700;
+    text-transform:uppercase;letter-spacing:.5px;text-align:center;padding:6px 0}
+  .cal-cell{background:var(--panel);min-height:96px;padding:6px 6px 5px;cursor:pointer;
     display:flex;flex-direction:column;gap:3px;transition:background .15s;
-    position:relative;overflow:hidden;min-width:0;
-  }
+    position:relative;overflow:hidden;min-width:0}
   .cal-cell:hover{background:var(--bg)}
   .cal-cell.other-month{opacity:.45}
-  .cal-cell .cal-daynum{
-    font-size:11px;font-weight:700;color:var(--muted);text-align:center;
-    width:22px;height:22px;line-height:22px;border-radius:50%;margin:0 auto 2px;flex:0 0 auto;
-  }
+  .cal-cell .cal-daynum{font-size:11px;font-weight:700;color:var(--muted);text-align:center;
+    width:22px;height:22px;line-height:22px;border-radius:50%;margin:0 auto 2px;flex:0 0 auto}
   .cal-cell.today .cal-daynum{background:var(--cal-today-bg);color:var(--cal-today-text)}
   .cal-events{display:flex;flex-direction:column;gap:2px;min-height:0;min-width:0}
-  .cal-event{
-    display:flex;align-items:center;gap:4px;
-    font-size:10.5px;line-height:1.35;
-    padding:1px 5px;border-radius:5px;
-    color:var(--ev-text);font-weight:600;
+  .cal-event{display:flex;align-items:center;gap:4px;font-size:10.5px;line-height:1.35;
+    padding:1px 5px;border-radius:5px;color:var(--ev-text);font-weight:600;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-    cursor:pointer;border:none;text-align:left;min-width:0;max-width:100%;
-  }
+    cursor:pointer;border:none;text-align:left;min-width:0;max-width:100%}
   .cal-event.tarea{background:var(--ev-tarea)}
   .cal-event.examen{background:var(--ev-examen)}
   .cal-event.entrega{background:var(--ev-entrega)}
@@ -619,10 +608,10 @@
 
   /* ===== Modales ===== */
   .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;
-                  align-items:center;justify-content:center;z-index:50;padding:16px}
+    align-items:center;justify-content:center;z-index:50;padding:16px}
   .modal-backdrop.open{display:flex}
   .modal{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);
-         max-width:560px;width:100%;max-height:90vh;overflow:auto;padding:18px}
+    max-width:560px;width:100%;max-height:90vh;overflow:auto;padding:18px}
   .modal h3{margin:0 0 12px;font-size:16px}
   .modal .modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
   .modal p{margin:0;color:var(--muted);font-size:14px;line-height:1.45}
@@ -630,52 +619,41 @@
   /* ===== Toast ===== */
   .toast-container{position:fixed;bottom:20px;right:20px;display:flex;flex-direction:column;gap:8px;z-index:100}
   .toast{background:var(--panel);border:1px solid var(--accent2);color:var(--text);
-         padding:10px 16px;border-radius:12px;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.3);
-         animation:slideIn .25s ease;display:flex;align-items:center;gap:8px;max-width:calc(100vw - 32px)}
+    padding:10px 16px;border-radius:12px;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.3);
+    animation:slideIn .25s ease;display:flex;align-items:center;gap:8px;max-width:calc(100vw - 32px)}
   .toast .icon{color:var(--accent2);font-size:16px}
   @keyframes slideIn{from{transform:translateX(120%);opacity:0}to{transform:translateX(0);opacity:1}}
   .toast.out{animation:slideOut .25s ease forwards}
   @keyframes slideOut{to{transform:translateX(120%);opacity:0}}
 
   /* ===== Glass confirm ===== */
-  .glass-confirm{
-    position:fixed;left:50%;bottom:24px;transform:translate(-50%, 140%);
+  .glass-confirm{position:fixed;left:50%;bottom:24px;transform:translate(-50%, 140%);
     z-index:400;pointer-events:auto;width:min(420px, calc(100vw - 32px));
     padding:16px 18px;border-radius:18px;
     background:rgba(22, 24, 40, .55);border:1px solid rgba(255,255,255,.14);
     box-shadow:0 18px 50px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.08);
     backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);
     color:#f2f4ff;overflow:hidden;opacity:0;
-    transition:transform .35s cubic-bezier(.2,.9,.3,1.2), opacity .25s ease;
-  }
+    transition:transform .35s cubic-bezier(.2,.9,.3,1.2), opacity .25s ease}
   .glass-confirm.show{transform:translate(-50%, 0);opacity:1}
-  .glass-confirm::before{
-    content:"";position:absolute;inset:-40% -20%;
+  .glass-confirm::before{content:"";position:absolute;inset:-40% -20%;
     background:linear-gradient(115deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.22) 38%,rgba(255,255,255,.05) 50%,rgba(255,255,255,0) 62%);
-    transform:translateX(-30%);pointer-events:none;animation:sheen 4.5s ease-in-out infinite;
-  }
+    transform:translateX(-30%);pointer-events:none;animation:sheen 4.5s ease-in-out infinite}
   .glass-confirm .gc-msg{position:relative;z-index:1;font-size:14px;font-weight:600;line-height:1.35;margin:0 0 12px;letter-spacing:.2px}
   .glass-confirm .gc-actions{position:relative;z-index:1;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
-  .glass-confirm .gc-actions button{
-    background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);
+  .glass-confirm .gc-actions button{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);
     color:#f2f4ff;font-size:13px;padding:8px 12px;border-radius:12px;
-    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:.15s;
-  }
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:.15s}
   .glass-confirm .gc-actions button:hover{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.3)}
   .glass-confirm .gc-actions button.gc-confirm{
     background:linear-gradient(135deg, rgba(124,92,255,.9), rgba(34,211,238,.85));
-    border-color:rgba(255,255,255,.25);color:#fff;font-weight:600;
-  }
+    border-color:rgba(255,255,255,.25);color:#fff;font-weight:600}
   .glass-confirm .gc-actions button.gc-cancel{color:#ffd7de}
-  [data-theme="light"] .glass-confirm{
-    background:rgba(255,255,255,.55);border-color:rgba(0,0,0,.08);color:#1a1d2e;
-    box-shadow:0 18px 50px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.6);
-  }
-  [data-theme="light"] .glass-confirm .gc-actions button{
-    background:rgba(0,0,0,.04);border-color:rgba(0,0,0,.12);color:#1a1d2e;
-  }
+  [data-theme="light"] .glass-confirm{background:rgba(255,255,255,.55);border-color:rgba(0,0,0,.08);color:#1a1d2e;
+    box-shadow:0 18px 50px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.6)}
+  [data-theme="light"] .glass-confirm .gc-actions button{background:rgba(0,0,0,.04);border-color:rgba(0,0,0,.12);color:#1a1d2e}
+  [data-theme="light"] .glass-confirm .gc-actions button:hover{background:rgba(0,0,0,.08)}
   [data-theme="light"] .glass-confirm .gc-actions button.gc-cancel{color:#b02a45}
-
   #resetModal{z-index:500}
 
   /* ===== Móvil ===== */
@@ -684,7 +662,8 @@
     h1{font-size:16px}
     .settings-btn{width:44px;height:44px;flex-basis:44px;border-radius:18px}
     .settings-btn svg{width:22px;height:22px}
-    .settings-popover{top:54px;right:14px}
+    .settings-popover{top:54px;right:14px;width:min(360px, calc(100vw - 28px));
+      max-height:calc(100vh - 70px)}
     main{padding:12px;gap:12px}
     .panel{padding:12px}
     .panel h2{font-size:12px}
@@ -702,6 +681,9 @@
     .schedule-tab{font-size:11px;padding:5px 10px}
     .schedule-recess{min-height:28px;font-size:11px}
     .schedule-editor tr.recess td{font-size:11px;min-height:28px;padding:5px 8px}
+    .sp-item{padding:12px 14px}
+    .sp-item .sp-title{font-size:13px}
+    .sp-item .sp-sub{font-size:11px}
   }
   @media (max-width:480px){
     header{padding:8px 10px;gap:6px}
@@ -709,7 +691,7 @@
     .header-actions{gap:6px}
     .settings-btn{width:40px;height:40px;flex-basis:40px;border-radius:16px}
     .settings-btn svg{width:20px;height:20px}
-    .settings-popover{top:50px;right:8px;width:calc(100vw - 16px)}
+    .settings-popover{top:50px;right:8px;width:calc(100vw - 16px);max-height:calc(100vh - 56px)}
     main{padding:10px;gap:10px}
     .panel{padding:10px}
     .card .desc{font-size:11px}
@@ -771,48 +753,15 @@
   </div>
 </header>
 
-<!-- Popover de Ajustes -->
+<!-- Popover de Ajustes rediseñado (lista + subpantallas) -->
 <div class="settings-popover" id="settingsPopover" role="dialog" aria-label="Ajustes" aria-hidden="true">
-  <h3>
-    <span>⚙️ Ajustes</span>
+  <div class="sp-header">
+    <button type="button" class="back-btn" id="settingsBack">← Atrás</button>
+    <h3 id="settingsTitle">⚙️ Ajustes</h3>
     <button type="button" class="close-x" id="settingsClose" aria-label="Cerrar ajustes">✕</button>
-  </h3>
-
-  <div class="sp-row">
-    <div>
-      <div class="sp-label">Tema</div>
-      <div class="sp-sub" id="themeSub">Modo oscuro</div>
-    </div>
-    <div class="sp-toggle" id="themeToggle" role="switch" aria-checked="true" tabindex="0" title="Cambiar tema"></div>
   </div>
-
-  <div class="sp-row" style="flex-wrap:wrap">
-    <div style="flex:1 1 auto;min-width:0">
-      <div class="sp-label">Avisos</div>
-      <div class="sp-sub" id="notifSub">Sin activar</div>
-    </div>
-    <div class="sp-toggle" id="notifTogglePanel" role="switch" aria-checked="false" tabindex="0" title="Activar/desactivar avisos"></div>
-  </div>
-  <div class="sp-row" style="flex-wrap:wrap">
-    <span class="sp-sub">Estado del permiso:</span>
-    <span class="sp-state default" id="notifPermState">Denegado</span>
-  </div>
-  <div class="sp-row" style="flex-wrap:wrap">
-    <span class="sp-sub" id="remindersCountSub">Recordatorios pendientes</span>
-    <span style="flex:1"></span>
-    <button type="button" class="sp-btn" id="openRemindersBtn">Ver recordatorios</button>
-  </div>
-
-  <div class="sp-row" style="flex-wrap:wrap;justify-content:center">
-    <button type="button" class="sp-btn" id="openOrderModalBtn" style="width:100%">↕ Orden de los tableros</button>
-  </div>
-
-  <div class="sp-row" style="flex-wrap:wrap;justify-content:center">
-    <button type="button" class="sp-btn" id="factoryResetBtn"
-      style="background:rgba(255,92,122,.15);border-color:rgba(255,92,122,.4);color:var(--danger);font-weight:700;width:100%">
-      🗑️ Restablecer de fábrica
-    </button>
-  </div>
+  <div id="settingsContent"></div>
+  <button type="button" class="scroll-indicator" id="scrollIndicator" aria-label="Desplazar hacia abajo">⌄</button>
 </div>
 
 <main>
@@ -838,19 +787,6 @@
           <label>Materia
             <select id="taskSubject">
               <option value="">— Selecciona —</option>
-              <option>Matemáticas</option>
-              <option>Literatura</option>
-              <option>C. Sociales</option>
-              <option>Biología</option>
-              <option>Física</option>
-              <option>Química</option>
-              <option>E. Física</option>
-              <option>Inglés</option>
-              <option>Filosofía</option>
-              <option>Música</option>
-              <option>A. Plásticas</option>
-              <option>Valores</option>
-              <option value="__custom__">Personalizado</option>
             </select>
           </label>
           <label id="customSubjectLabel" style="display:none">Materia personalizada
@@ -882,7 +818,6 @@
             </div>
           </label>
 
-          <!-- Interruptor "Para esta semana" -->
           <div class="week-toggle-row">
             <div class="wt-line">
               <button type="button" class="week-toggle" id="taskWeekToggle"
@@ -1002,19 +937,6 @@
         <label>Materia
           <select id="editSubject">
             <option value="">— Selecciona —</option>
-            <option>Matemáticas</option>
-            <option>Literatura</option>
-            <option>C. Sociales</option>
-            <option>Biología</option>
-            <option>Física</option>
-            <option>Química</option>
-            <option>E. Física</option>
-            <option>Inglés</option>
-            <option>Filosofía</option>
-            <option>Música</option>
-            <option>A. Plásticas</option>
-            <option>Valores</option>
-            <option value="__custom__">Personalizado</option>
           </select>
         </label>
         <label id="editCustomSubjectLabel" style="display:none">Materia personalizada
@@ -1046,7 +968,6 @@
           </div>
         </label>
 
-        <!-- Interruptor "Para esta semana" -->
         <div class="week-toggle-row">
           <div class="wt-line">
             <button type="button" class="week-toggle" id="editWeekToggle"
@@ -1150,14 +1071,23 @@ const SECTION_LABELS = {
   kanbanPanel: 'Tablero de tareas',
   summaryPanel: 'Resumen'
 };
+const BASE_SUBJECTS = ['Matemáticas','Literatura','C. Sociales','Biología','Física','Química',
+  'E. Física','Inglés','Filosofía','Música','A. Plásticas','Valores'];
 const DEFAULT = {
   tasks: [],
   settings: {
     theme:'dark',
+    accent:'#7c5cff',
+    accent2:'#22d3ee',
     soonDays:2,
     notificationsEnabled:false,
-    avisosMovedToSettings:false
+    avisosMovedToSettings:false,
+    weekStart:0,        // 0=Lunes, 6=Domingo
+    scheduleTabs:true,  // pestañas Lun-Vie activas
+    scheduleRecess:true // franja de recreo activada
   },
+  profile: { name:'', course:'', goals:'' },
+  customSubjects: [],
   schedule: null,
   notifCooldown: {}
 };
@@ -1170,6 +1100,8 @@ function load(){
     const raw = JSON.parse(localStorage.getItem(KEY)||'{}');
     const merged = {...DEFAULT, ...raw};
     merged.settings = {...DEFAULT.settings, ...(raw.settings||{})};
+    merged.profile = {...DEFAULT.profile, ...(raw.profile||{})};
+    merged.customSubjects = Array.isArray(raw.customSubjects) ? raw.customSubjects : [];
     merged.tasks = (merged.tasks||[]).map(migrateTask);
     if(merged.schedule === undefined) merged.schedule = null;
     if(merged.notifCooldown === undefined) merged.notifCooldown = {};
@@ -1209,8 +1141,6 @@ const DAYS_DATE_SHORT = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
 const MONTHS_SHORT = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 const PERIODS = [1,2,3,4,5,6,7];
 const RECESS_AFTER = [2,4];
-const SUBJECT_OPTIONS = ['Matemáticas','Literatura','C. Sociales','Biología','Física','Química',
-  'E. Física','Inglés','Filosofía','Música','A. Plásticas','Valores'];
 const STATUSES = ['todo','doing','done'];
 const TYPE_LABELS = { tarea:'Tarea', examen:'Examen', entrega:'Entrega', exposicion:'Exposición' };
 const PAIR_MAP = { 1:2, 3:4, 5:6 };
@@ -1251,6 +1181,10 @@ function daysDiffFromToday(dateObj){
   const d = new Date(dateObj); d.setHours(0,0,0,0);
   return Math.round((d - today) / (24*60*60*1000));
 }
+function getSubjectOptions(){
+  const custom = (state.customSubjects || []).filter(s=>s && !BASE_SUBJECTS.includes(s));
+  return [...BASE_SUBJECTS, ...custom];
+}
 
 /* ========== ORDEN DE SECCIONES ========== */
 function applySectionOrder(){
@@ -1260,9 +1194,9 @@ function applySectionOrder(){
   });
 }
 
-/* ========== CÁLCULO PRÓXIMA FECHA SEGÚN HORARIO ========== */
+/* ========== CÁLCULO PRÓXIMA FECHA ========== */
 function todayLocalIdx(){
-  const jsDay = new Date().getDay(); // 0=Dom,1=Lun,...6=Sáb
+  const jsDay = new Date().getDay();
   if(jsDay === 0 || jsDay === 6) return -1;
   return jsDay - 1;
 }
@@ -1290,22 +1224,14 @@ function nextClassForSubject(subject){
   }
   return { found:false, dayName:'', dayIdx:-1, period:99, rank:99 };
 }
-
-/**
- * Devuelve la próxima fecha real (YYYY-MM-DD) en que toca la materia,
- * según el horario semanal. Si hoy es ese día, lo cuenta como próxima ocurrencia.
- * Devuelve null si no se encuentra en el horario.
- */
 function nextDateForSubject(subject){
   const info = nextClassForSubject(subject);
   if(!info.found) return null;
-  // Calcular fecha real del próximo día con esa materia
   const today = new Date(); today.setHours(0,0,0,0);
-  const jsDay = today.getDay(); // 0=Dom..6=Sáb
-  // Días hasta el próximo weekday objetivo (0=Lun..4=Vie)
-  let targetJsDay = info.dayIdx + 1; // L=1..V=5
+  const jsDay = today.getDay();
+  let targetJsDay = info.dayIdx + 1;
   let diff = (targetJsDay - jsDay + 7) % 7;
-  if(diff === 0) diff = 0; // hoy cuenta como próxima ocurrencia
+  if(diff === 0) diff = 0;
   const result = new Date(today);
   result.setDate(result.getDate() + diff);
   return dateToLocalStr(result);
@@ -1319,7 +1245,6 @@ function formatFriendlyDate(dateStr){
   return `${wd} ${d.getDate()} de ${mon}`;
 }
 function dueDateFromStr(dateStr){
-  // YYYY-MM-DD → {day, month, year:27} o null
   if(!dateStr) return null;
   const parts = dateStr.split('-').map(n=>parseInt(n,10));
   if(parts.length !== 3) return null;
@@ -1365,8 +1290,6 @@ function renderReminders(){
     chipExam.onclick = ()=>openReminderList('exam', exams);
     renderReminderList([...late, ...soon, ...exams]);
   }
-  const sub = document.getElementById('remindersCountSub');
-  if(sub) sub.textContent = `Recordatorios pendientes: ${total}`;
 }
 function openReminderList(kind, items){
   renderReminderList(items);
@@ -1420,14 +1343,8 @@ function focusTaskCard(id){
 
 /* ========== NOTIFICACIONES ========== */
 const notifToggle = document.getElementById('notifToggle');
-const notifTogglePanel = document.getElementById('notifTogglePanel');
-const notifPermState = document.getElementById('notifPermState');
-const notifSub = document.getElementById('notifSub');
-const openRemindersBtn = document.getElementById('openRemindersBtn');
-
 function notifSupported(){ return ('Notification' in window); }
 function notifPermission(){ return notifSupported() ? Notification.permission : 'unsupported'; }
-
 function updateNotifUI(){
   const perm = notifPermission();
   const enabled = !!state.settings.notificationsEnabled && perm === 'granted';
@@ -1440,23 +1357,20 @@ function updateNotifUI(){
       notifToggle.textContent = enabled ? '🔔 Avisos ON' : '🔔 Avisos';
     }
   }
-  if(notifTogglePanel){
-    notifTogglePanel.classList.toggle('on', enabled);
-    notifTogglePanel.setAttribute('aria-checked', enabled ? 'true' : 'false');
+  // Actualizar UI dentro de Ajustes si está abierta en Notificaciones
+  const subToggle = document.getElementById('subNotifToggle');
+  if(subToggle){
+    subToggle.classList.toggle('on', enabled);
+    subToggle.setAttribute('aria-checked', enabled ? 'true' : 'false');
   }
-  if(notifSub){
-    if(!notifSupported()) notifSub.textContent = 'No soportado en este navegador';
-    else if(perm === 'granted') notifSub.textContent = enabled ? 'Activados' : 'Permiso concedido (desactivados)';
-    else if(perm === 'denied') notifSub.textContent = 'Bloqueados por el navegador';
-    else notifSub.textContent = 'Sin activar';
-  }
-  if(notifPermState){
+  const subState = document.getElementById('subNotifState');
+  if(subState){
     if(perm === 'granted'){
-      notifPermState.className = 'sp-state granted';
-      notifPermState.textContent = 'Concedido';
+      subState.className = 'sp-state granted';
+      subState.textContent = 'Concedido';
     } else {
-      notifPermState.className = 'sp-state denied';
-      notifPermState.textContent = 'Denegado';
+      subState.className = 'sp-state denied';
+      subState.textContent = 'Denegado';
     }
   }
 }
@@ -1495,25 +1409,6 @@ if(notifToggle){
     if(enabled) disableNotifications(); else requestAndEnableNotifications();
   });
 }
-if(notifTogglePanel){
-  notifTogglePanel.addEventListener('click', ()=>{
-    const enabled = !!state.settings.notificationsEnabled && notifPermission() === 'granted';
-    if(enabled) disableNotifications(); else requestAndEnableNotifications();
-  });
-  notifTogglePanel.addEventListener('keydown', e=>{
-    if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); notifTogglePanel.click(); }
-  });
-}
-if(openRemindersBtn){
-  openRemindersBtn.addEventListener('click', ()=>{
-    closeSettingsPopover();
-    const { late, soon, exams } = classifyReminders();
-    renderReminderList([...late, ...soon, ...exams]);
-    reminderList.classList.add('open');
-    toggleReminderList.textContent = 'Ocultar lista';
-    reminderBanner.scrollIntoView({behavior:'smooth', block:'start'});
-  });
-}
 function sendDailyNotifications(){
   if(!notifSupported() || Notification.permission !== 'granted') return;
   if(!state.settings.notificationsEnabled) return;
@@ -1540,7 +1435,7 @@ function sendDailyNotifications(){
   if(sent > 0){ save(); }
 }
 
-/* ========== ORDEN / PRÓXIMO DÍA / SORT ========== */
+/* ========== SORT / LABELS ========== */
 function dueTimestamp(task){
   const d = taskDueDateObj(task);
   return d ? d.getTime() : Infinity;
@@ -1565,7 +1460,7 @@ function nextClassLabel(subject){
   };
 }
 
-/* ========== HORARIO SEMANAL CON PESTAÑAS ========== */
+/* ========== HORARIO SEMANAL ========== */
 const schedulePanel = document.getElementById('schedulePanel');
 const scheduleTabs = document.getElementById('scheduleTabs');
 const scheduleActiveDay = document.getElementById('scheduleActiveDay');
@@ -1637,7 +1532,7 @@ function renderScheduleView(){
       <span class="p">${p}°</span>
       <span class="s ${val?'':'empty'}">${val?escapeHtml(val):'—'}</span>
     </div>`;
-    if(RECESS_AFTER.includes(p)){
+    if(state.settings.scheduleRecess && RECESS_AFTER.includes(p)){
       html += `<div class="schedule-recess">☕ Recreo</div>`;
     }
   });
@@ -1668,12 +1563,13 @@ function renderScheduleEditor(){
     html += `<tr><td class="period">${p}</td>`;
     DAYS.forEach(d=>{
       const val = editorDraft[d][p] || '';
-      const isCustom = val && !SUBJECT_OPTIONS.includes(val);
+      const opts = getSubjectOptions();
+      const isCustom = val && !opts.includes(val);
       const selectVal = isCustom ? '__custom__' : (val || '');
       const customVal = isCustom ? val : '';
       const options = [
         `<option value="">— Selecciona —</option>`,
-        ...SUBJECT_OPTIONS.map(o=>`<option ${selectVal===o?'selected':''}>${o}</option>`),
+        ...opts.map(o=>`<option ${selectVal===o?'selected':''}>${o}</option>`),
         `<option value="__custom__" ${selectVal==='__custom__'?'selected':''}>Personalizado</option>`
       ].join('');
       html += `<td>
@@ -1684,7 +1580,7 @@ function renderScheduleEditor(){
       </td>`;
     });
     html += '</tr>';
-    if(RECESS_AFTER.includes(p)){
+    if(state.settings.scheduleRecess && RECESS_AFTER.includes(p)){
       html += `<tr class="recess"><td colspan="${DAYS.length+1}">
         <span class="recess-line"><span class="r-ic">☕</span><span class="r-txt">Recreo</span></span>
       </td></tr>`;
@@ -1696,7 +1592,6 @@ function renderScheduleEditor(){
   scheduleEditorWrap.querySelectorAll('select[data-day]').forEach(sel=>{
     sel.dataset.autofilled = '';
   });
-
   scheduleEditorWrap.querySelectorAll('select[data-day]').forEach(sel=>{
     sel.addEventListener('change', ()=>{
       const day = sel.dataset.day, period = parseInt(sel.dataset.period, 10);
@@ -1710,7 +1605,6 @@ function renderScheduleEditor(){
       }
       editorDraft[day][period] = value;
       sel.dataset.autofilled = '';
-
       const pair = PAIR_MAP[period];
       if(pair){
         const pairSel = scheduleEditorWrap.querySelector(`select[data-day="${day}"][data-period="${pair}"]`);
@@ -1721,12 +1615,10 @@ function renderScheduleEditor(){
           if(!pairVal || wasAutofilled){
             if(sel.value === '__custom__'){
               pairSel.value = '__custom__';
-              pairInput.classList.add('show');
-              pairInput.value = value;
+              pairInput.classList.add('show'); pairInput.value = value;
             } else {
               pairSel.value = sel.value;
-              pairInput.classList.remove('show');
-              pairInput.value = '';
+              pairInput.classList.remove('show'); pairInput.value = '';
             }
             editorDraft[day][pair] = value;
             pairSel.dataset.autofilled = value ? 'true' : '';
@@ -1735,7 +1627,6 @@ function renderScheduleEditor(){
       }
     });
   });
-
   scheduleEditorWrap.querySelectorAll('input[data-custom-day]').forEach(inp=>{
     inp.addEventListener('input', ()=>{
       const day = inp.dataset.customDay, period = parseInt(inp.dataset.customPeriod, 10);
@@ -1751,8 +1642,7 @@ function renderScheduleEditor(){
           const wasAutofilled = pairSel.dataset.autofilled === 'true';
           if(!pairVal || wasAutofilled){
             pairSel.value = '__custom__';
-            pairInput.classList.add('show');
-            pairInput.value = inp.value;
+            pairInput.classList.add('show'); pairInput.value = inp.value;
             editorDraft[day][pair] = inp.value.trim();
             pairSel.dataset.autofilled = inp.value.trim() ? 'true' : '';
           }
@@ -1761,7 +1651,6 @@ function renderScheduleEditor(){
     });
   });
 }
-
 scheduleSaveBtn.addEventListener('click', ()=>{
   scheduleEditorWrap.querySelectorAll('select[data-day]').forEach(sel=>{
     const d = sel.dataset.day, p = parseInt(sel.dataset.period, 10);
@@ -1776,7 +1665,6 @@ scheduleSaveBtn.addEventListener('click', ()=>{
   save();
   closeScheduleModal();
   renderAll();
-  // Recalcular vista previa si el toggle está ON
   refreshAllWeekPreviews();
   showToast(editorMode==='onboarding'?'Horario guardado':'Horario actualizado', '📅');
 });
@@ -1784,33 +1672,25 @@ document.getElementById('editScheduleBtn').addEventListener('click', ()=>openSch
 document.getElementById('clearScheduleBtn').addEventListener('click', ()=>{
   if(!state.schedule) return;
   if(confirm('¿Limpiar todo el horario semanal? Esta acción no se puede deshacer.')){
-    state.schedule = null; save(); renderAll();
-    refreshAllWeekPreviews();
+    state.schedule = null; save(); renderAll(); refreshAllWeekPreviews();
     showToast('Horario limpiado', '🧹');
   }
 });
 
-/* ========== INTERRUPTOR "PARA ESTA SEMANA" (Nueva tarea / Editar) ========== */
-/**
- * Configura un toggle "Para esta semana" para un formulario concreto.
- * opts: { toggleEl, previewEl, subjectSelect, customInput, dayInput, monthInput }
- */
+/* ========== TOGGLE "PARA ESTA SEMANA" ========== */
 function setupWeekToggle(opts){
   const { toggleEl, previewEl, subjectSelect, customInput, dayInput, monthInput } = opts;
   if(!toggleEl) return null;
-
   function getSelectedSubject(){
     const val = subjectSelect.value;
     if(val === '__custom__') return (customInput.value || '').trim();
     return val;
   }
-
   function computeDateStr(){
     const subject = getSelectedSubject();
     if(!subject) return null;
     return nextDateForSubject(subject);
   }
-
   function setPreview(dateStr, subject){
     if(!subject){
       previewEl.className = 'week-toggle-preview';
@@ -1825,7 +1705,6 @@ function setupWeekToggle(opts){
       previewEl.textContent = 'Esa materia aún no está en el horario semanal.';
     }
   }
-
   function applyCalculatedDate(){
     const subject = getSelectedSubject();
     const dateStr = computeDateStr();
@@ -1834,12 +1713,10 @@ function setupWeekToggle(opts){
       dayInput.value = parts[2];
       monthInput.value = parts[1];
     } else {
-      dayInput.value = '';
-      monthInput.value = '';
+      dayInput.value = ''; monthInput.value = '';
     }
     setPreview(dateStr, subject);
   }
-
   function turnOn(){
     toggleEl.classList.add('on');
     toggleEl.setAttribute('aria-checked','true');
@@ -1848,75 +1725,39 @@ function setupWeekToggle(opts){
   function turnOff(){
     toggleEl.classList.remove('on');
     toggleEl.setAttribute('aria-checked','false');
-    // No borrar la fecha automáticamente si el usuario había activado: solo actualiza preview
-    const subject = getSelectedSubject();
-    setPreview(null, subject);
+    setPreview(null, getSelectedSubject());
   }
   function isOn(){ return toggleEl.classList.contains('on'); }
-
-  toggleEl.addEventListener('click', ()=>{
-    if(isOn()) turnOff(); else turnOn();
-  });
+  toggleEl.addEventListener('click', ()=>{ if(isOn()) turnOff(); else turnOn(); });
   toggleEl.addEventListener('keydown', e=>{
     if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); toggleEl.click(); }
   });
-
-  // Cambios de materia: si el toggle está ON, recalcular
   subjectSelect.addEventListener('change', ()=>{
-    if(isOn()) applyCalculatedDate();
-    else setPreview(null, getSelectedSubject());
+    if(isOn()) applyCalculatedDate(); else setPreview(null, getSelectedSubject());
   });
   if(customInput){
     customInput.addEventListener('input', ()=>{
-      if(isOn()) applyCalculatedDate();
-      else setPreview(null, getSelectedSubject());
+      if(isOn()) applyCalculatedDate(); else setPreview(null, getSelectedSubject());
     });
   }
-
-  // Edición manual de fecha: apaga el toggle si la fecha deja de coincidir con la calculada
   function onManualDateChange(){
     if(!isOn()) return;
     const dStr = (dayInput.value || '').trim();
     const mStr = (monthInput.value || '').trim();
-    if(!dStr && !mStr){
-      // El usuario borró la fecha → apagar toggle para respetar la elección
-      turnOff();
-      return;
-    }
+    if(!dStr && !mStr){ turnOff(); return; }
     const calc = computeDateStr();
-    if(!calc){
-      // Materia sin horario → apagar toggle (el usuario decidió manual)
-      turnOff();
-      return;
-    }
+    if(!calc){ turnOff(); return; }
     const parts = calc.split('-');
     const sameDay = parseInt(dStr,10) === parseInt(parts[2],10);
     const sameMonth = parseInt(mStr,10) === parseInt(parts[1],10);
-    if(!(sameDay && sameMonth)){
-      // Fecha distinta a la calculada → apagar toggle
-      turnOff();
-    }
+    if(!(sameDay && sameMonth)) turnOff();
   }
   dayInput.addEventListener('input', onManualDateChange);
   monthInput.addEventListener('input', onManualDateChange);
-
-  // API para que el submit sepa si está en ON y obtenga la fecha automática
-  return {
-    isOn,
-    getSelectedSubject,
-    computeDateStr,
-    turnOff,
-    refresh(){
-      if(isOn()){
-        applyCalculatedDate();
-      } else {
-        setPreview(null, getSelectedSubject());
-      }
-    }
+  return { isOn, getSelectedSubject, computeDateStr, turnOff,
+    refresh(){ if(isOn()) applyCalculatedDate(); else setPreview(null, getSelectedSubject()); }
   };
 }
-
-// Nueva tarea
 const taskWeekCtl = setupWeekToggle({
   toggleEl: document.getElementById('taskWeekToggle'),
   previewEl: document.getElementById('taskWeekPreview'),
@@ -1925,8 +1766,6 @@ const taskWeekCtl = setupWeekToggle({
   dayInput: document.getElementById('taskDay'),
   monthInput: document.getElementById('taskMonth')
 });
-
-// Editar tarea
 const editWeekCtl = setupWeekToggle({
   toggleEl: document.getElementById('editWeekToggle'),
   previewEl: document.getElementById('editWeekPreview'),
@@ -1935,7 +1774,6 @@ const editWeekCtl = setupWeekToggle({
   dayInput: document.getElementById('editDay'),
   monthInput: document.getElementById('editMonth')
 });
-
 function refreshAllWeekPreviews(){
   if(taskWeekCtl) taskWeekCtl.refresh();
   if(editWeekCtl) editWeekCtl.refresh();
@@ -1946,7 +1784,6 @@ const addTaskToggle = document.getElementById('addTaskToggle');
 const taskFormWrap = document.getElementById('taskFormWrap');
 const cancelTaskBtn = document.getElementById('cancelTaskBtn');
 let prefillDate = null;
-
 function openTaskForm(dateObj){
   taskFormWrap.classList.add('open');
   addTaskToggle.textContent = 'Cerrar';
@@ -1955,7 +1792,6 @@ function openTaskForm(dateObj){
     document.getElementById('taskDay').value = String(dateObj.getDate()).padStart(2,'0');
     document.getElementById('taskMonth').value = String(dateObj.getMonth()+1).padStart(2,'0');
   }
-  // Refrescar preview del toggle al abrir
   if(taskWeekCtl) taskWeekCtl.refresh();
   setTimeout(()=>document.getElementById('taskTitle').focus(), 200);
 }
@@ -1965,8 +1801,7 @@ function closeTaskForm(){
   prefillDate = null;
 }
 addTaskToggle.addEventListener('click', ()=>{
-  if(taskFormWrap.classList.contains('open')) closeTaskForm();
-  else openTaskForm();
+  if(taskFormWrap.classList.contains('open')) closeTaskForm(); else openTaskForm();
 });
 cancelTaskBtn.addEventListener('click', ()=>{
   closeTaskForm();
@@ -1982,6 +1817,17 @@ const taskForm = document.getElementById('taskForm');
 const subjectSelect = document.getElementById('taskSubject');
 const customSubjectLabel = document.getElementById('customSubjectLabel');
 const customSubjectInput = document.getElementById('taskCustomSubject');
+function populateSubjectSelect(selectEl){
+  const opts = getSubjectOptions();
+  const current = selectEl.value;
+  selectEl.innerHTML = `<option value="">— Selecciona —</option>` +
+    opts.map(o=>`<option ${current===o?'selected':''}>${escapeHtml(o)}</option>`).join('') +
+    `<option value="__custom__" ${current==='__custom__'?'selected':''}>Personalizado</option>`;
+}
+function refreshSubjectSelects(){
+  populateSubjectSelect(document.getElementById('taskSubject'));
+  populateSubjectSelect(document.getElementById('editSubject'));
+}
 subjectSelect.addEventListener('change', ()=>{
   if(subjectSelect.value === '__custom__'){ customSubjectLabel.style.display = 'flex'; customSubjectInput.focus(); }
   else { customSubjectLabel.style.display = 'none'; customSubjectInput.value = ''; }
@@ -1999,17 +1845,11 @@ taskForm.addEventListener('submit', e=>{
   const desc = document.getElementById('taskDesc').value.trim();
   if(!desc){ showToast('Añade una descripción', '⚠️'); return; }
   const type = document.getElementById('taskType').value || 'tarea';
-
-  // Fecha: si toggle ON, usar la fecha calculada; si OFF, usar lo que haya manual o null
   let dueDate = null;
   if(taskWeekCtl && taskWeekCtl.isOn()){
     const calc = taskWeekCtl.computeDateStr();
-    if(calc){
-      dueDate = dueDateFromStr(calc);
-    } else {
-      showToast('Esa materia no está en el horario semanal', '⚠️');
-      return;
-    }
+    if(calc){ dueDate = dueDateFromStr(calc); }
+    else { showToast('Esa materia no está en el horario semanal', '⚠️'); return; }
   } else {
     const dayStr = document.getElementById('taskDay').value.trim();
     const monthStr = document.getElementById('taskMonth').value.trim();
@@ -2020,7 +1860,6 @@ taskForm.addEventListener('submit', e=>{
       dueDate = { day:v.day, month:v.month, year:27 };
     }
   }
-
   state.tasks.push({
     id: uid(), title, subject, description: desc, type, dueDate,
     status:'todo', createdAt:Date.now(), completedAt:null
@@ -2031,8 +1870,7 @@ taskForm.addEventListener('submit', e=>{
   customSubjectInput.value = '';
   if(taskWeekCtl) taskWeekCtl.turnOff();
   closeTaskForm();
-  save();
-  renderAll(); // refresca calendario y recordatorios
+  save(); renderAll();
   showToast('Tarea añadida', '✅');
 });
 
@@ -2108,8 +1946,7 @@ function applyMove(taskId, fromCol, toCol, opts){
   t.status = toCol;
   if(toCol==='done' && !t.completedAt) t.completedAt = Date.now();
   if(toCol!=='done') t.completedAt = null;
-  save();
-  renderAll();
+  save(); renderAll();
   if(opts.focusAfter){
     requestAnimationFrame(()=>{
       const c = document.querySelector(`.card[data-id="${taskId}"]`);
@@ -2284,14 +2121,14 @@ function openEditModal(id){
   document.getElementById('editDesc').value = t.description || '';
   document.getElementById('editType').value = t.type || 'tarea';
   document.getElementById('editStatus').value = t.status || 'todo';
-  if(SUBJECT_OPTIONS.includes(t.subject)){ editSubject.value = t.subject; editCustomLabel.style.display='none'; editCustomInput.value=''; }
+  const opts = getSubjectOptions();
+  if(opts.includes(t.subject)){ editSubject.value = t.subject; editCustomLabel.style.display='none'; editCustomInput.value=''; }
   else if(t.subject){ editSubject.value = '__custom__'; editCustomLabel.style.display='flex'; editCustomInput.value = t.subject; }
   else { editSubject.value=''; editCustomLabel.style.display='none'; editCustomInput.value=''; }
   if(t.dueDate && t.dueDate.day && t.dueDate.month){
     document.getElementById('editDay').value = String(t.dueDate.day).padStart(2,'0');
     document.getElementById('editMonth').value = String(t.dueDate.month).padStart(2,'0');
   } else { document.getElementById('editDay').value=''; document.getElementById('editMonth').value=''; }
-  // Estado inicial del toggle en edición: apagado, salvo que la fecha coincida con la próxima del horario
   if(editWeekCtl){
     editWeekCtl.turnOff();
     const calc = editWeekCtl.computeDateStr();
@@ -2301,7 +2138,6 @@ function openEditModal(id){
       const parts = calc.split('-');
       if(parseInt(dStr,10) === parseInt(parts[2],10) &&
          parseInt(mStr,10) === parseInt(parts[1],10)){
-        // Fecha coincide con la calculada: encender toggle
         const tg = document.getElementById('editWeekToggle');
         tg.classList.add('on'); tg.setAttribute('aria-checked','true');
       }
@@ -2327,16 +2163,11 @@ editForm.addEventListener('submit', e=>{
   if(!subject){ showToast('Selecciona una materia', '⚠️'); return; }
   const title = document.getElementById('editTitleInput').value.trim();
   if(!title){ showToast('Falta el nombre de la tarea', '⚠️'); return; }
-
   let dueDate = null;
   if(editWeekCtl && editWeekCtl.isOn()){
     const calc = editWeekCtl.computeDateStr();
-    if(calc){
-      dueDate = dueDateFromStr(calc);
-    } else {
-      showToast('Esa materia no está en el horario semanal', '⚠️');
-      return;
-    }
+    if(calc){ dueDate = dueDateFromStr(calc); }
+    else { showToast('Esa materia no está en el horario semanal', '⚠️'); return; }
   } else {
     const dayStr = document.getElementById('editDay').value.trim();
     const monthStr = document.getElementById('editMonth').value.trim();
@@ -2347,7 +2178,6 @@ editForm.addEventListener('submit', e=>{
       dueDate = { day:v.day, month:v.month, year:27 };
     }
   }
-
   t.title = title;
   t.subject = subject;
   t.description = document.getElementById('editDesc').value.trim();
@@ -2361,8 +2191,7 @@ editForm.addEventListener('submit', e=>{
   }
   save();
   if(editWeekCtl) editWeekCtl.turnOff();
-  closeEditModal();
-  renderAll();
+  closeEditModal(); renderAll();
   showToast('Tarea actualizada', '✏️');
 });
 
@@ -2618,41 +2447,55 @@ function drawDonut(counts, colors){
   });
 }
 
-/* ========== TEMA ========== */
+/* ========== TEMA Y ACENTOS ========== */
 function applyTheme(){
   document.documentElement.setAttribute('data-theme',
     state.settings.theme==='dark'?'dark':'light');
-  const themeSub = document.getElementById('themeSub');
-  const themeToggle = document.getElementById('themeToggle');
-  if(themeSub) themeSub.textContent = state.settings.theme==='dark'?'Modo oscuro':'Modo claro';
-  if(themeToggle){
-    const isDark = state.settings.theme === 'dark';
-    themeToggle.classList.toggle('on', isDark);
-    themeToggle.setAttribute('aria-checked', isDark ? 'true' : 'false');
-  }
+  // Acentos personalizados
+  const acc = state.settings.accent || '#7c5cff';
+  const acc2 = state.settings.accent2 || '#22d3ee';
+  document.documentElement.style.setProperty('--accent', acc);
+  document.documentElement.style.setProperty('--accent2', acc2);
 }
-const themeToggle = document.getElementById('themeToggle');
 function toggleTheme(){
   state.settings.theme = state.settings.theme==='dark'?'light':'dark';
   applyTheme(); save(); renderStats();
 }
-if(themeToggle){
-  themeToggle.addEventListener('click', toggleTheme);
-  themeToggle.addEventListener('keydown', e=>{
-    if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); toggleTheme(); }
-  });
-}
 
-/* ========== AJUSTES (popover) ========== */
+/* ========== AJUSTES (popover + subpantallas) ========== */
 const settingsBtn = document.getElementById('settingsBtn');
 const settingsPopover = document.getElementById('settingsPopover');
 const settingsClose = document.getElementById('settingsClose');
+const settingsBack = document.getElementById('settingsBack');
+const settingsTitle = document.getElementById('settingsTitle');
+const settingsContent = document.getElementById('settingsContent');
+const scrollIndicator = document.getElementById('scrollIndicator');
 let settingsOpen = false;
+let settingsView = 'main'; // 'main' | 'appearance' | 'notifications' | 'subjects' | 'organization' | 'data' | 'profile' | 'about'
+
+const SETTINGS_ITEMS = [
+  { id:'appearance',    title:'Apariencia',           sub:'Temas, colores y modo oscuro.',
+    ic:'<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/><path d="M12 3v18"/></svg>' },
+  { id:'notifications', title:'Notificaciones',       sub:'Recordatorios y avisos.',
+    ic:'<svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9z"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>' },
+  { id:'subjects',      title:'Materias',             sub:'Agregar, editar y organizar asignaturas.',
+    ic:'<svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>' },
+  { id:'organization',  title:'Organización',         sub:'Inicio de semana, orden de los tableros y preferencias del horario.',
+    ic:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/></svg>' },
+  { id:'data',          title:'Datos y respaldo',     sub:'Exportar, importar y restaurar información.',
+    ic:'<svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>' },
+  { id:'profile',       title:'Perfil de estudiante', sub:'Nombre, curso y objetivos académicos.',
+    ic:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>' },
+  { id:'about',         title:'Acerca de Study',      sub:'Versión, desarrollador y propósito educativo.',
+    ic:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>' }
+];
+
 function openSettingsPopover(){
   settingsOpen = true;
   settingsPopover.classList.add('open');
   settingsPopover.setAttribute('aria-hidden','false');
   settingsBtn.setAttribute('aria-expanded','true');
+  renderSettingsView('main');
   updateNotifUI();
 }
 function closeSettingsPopover(){
@@ -2665,7 +2508,7 @@ settingsBtn.addEventListener('click', e=>{
   e.stopPropagation();
   if(settingsOpen) closeSettingsPopover(); else openSettingsPopover();
 });
-if(settingsClose) settingsClose.addEventListener('click', closeSettingsPopover);
+settingsClose.addEventListener('click', closeSettingsPopover);
 document.addEventListener('click', e=>{
   if(!settingsOpen) return;
   if(settingsPopover.contains(e.target) || settingsBtn.contains(e.target)) return;
@@ -2674,11 +2517,337 @@ document.addEventListener('click', e=>{
 document.addEventListener('keydown', e=>{
   if(e.key === 'Escape' && settingsOpen) closeSettingsPopover();
 });
+settingsBack.addEventListener('click', ()=>{ renderSettingsView('main'); });
+
+function renderSettingsView(view){
+  settingsView = view;
+  settingsContent.innerHTML = '';
+  if(view === 'main'){
+    settingsTitle.textContent = '⚙️ Ajustes';
+    settingsBack.classList.remove('show');
+    renderMainList();
+  } else {
+    const item = SETTINGS_ITEMS.find(i=>i.id===view);
+    settingsTitle.textContent = item ? item.title : 'Ajustes';
+    settingsBack.classList.add('show');
+    switch(view){
+      case 'appearance':    renderAppearance(); break;
+      case 'notifications': renderNotifications(); break;
+      case 'subjects':      renderSubjects(); break;
+      case 'organization':  renderOrganization(); break;
+      case 'data':          renderData(); break;
+      case 'profile':       renderProfile(); break;
+      case 'about':         renderAbout(); break;
+    }
+  }
+  updateScrollIndicator();
+}
+
+function renderMainList(){
+  const list = document.createElement('div');
+  list.className = 'sp-list';
+  SETTINGS_ITEMS.forEach(item=>{
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'sp-item';
+    btn.dataset.view = item.id;
+    btn.innerHTML = `
+      <span class="sp-ic">${item.ic}</span>
+      <span class="sp-tx">
+        <span class="sp-title">${escapeHtml(item.title)}</span>
+        <span class="sp-sub">${escapeHtml(item.sub)}</span>
+      </span>
+      <span class="sp-chev">›</span>`;
+    btn.addEventListener('click', ()=>renderSettingsView(item.id));
+    list.appendChild(btn);
+  });
+  settingsContent.appendChild(list);
+}
+
+function updateScrollIndicator(){
+  const hasOverflow = settingsPopover.scrollHeight > settingsPopover.clientHeight + 4;
+  const atBottom = settingsPopover.scrollTop + settingsPopover.clientHeight >= settingsPopover.scrollHeight - 4;
+  scrollIndicator.classList.toggle('show', hasOverflow && !atBottom && settingsOpen);
+}
+settingsPopover.addEventListener('scroll', updateScrollIndicator);
+scrollIndicator.addEventListener('click', ()=>{
+  settingsPopover.scrollTo({ top: settingsPopover.scrollHeight, behavior:'smooth' });
+});
+
+/* -------- Subpantalla: Apariencia -------- */
+function renderAppearance(){
+  const body = document.createElement('div');
+  body.className = 'sp-body';
+  const isDark = state.settings.theme === 'dark';
+  body.innerHTML = `
+    <div class="sp-row">
+      <div>
+        <div class="sp-label">Tema</div>
+        <div class="sp-sub">${isDark?'Modo oscuro':'Modo claro'}</div>
+      </div>
+      <div class="sp-toggle ${isDark?'on':''}" id="subThemeToggle" role="switch" aria-checked="${isDark}" tabindex="0" title="Cambiar tema"></div>
+    </div>
+    <div class="sp-row">
+      <div><div class="sp-label">Acento principal</div><div class="sp-sub">Color de botones y resaltados</div></div>
+      <input type="color" id="subAccent" value="${state.settings.accent}" style="width:44px;height:32px;padding:0;border-radius:10px;border:1px solid var(--border);background:transparent">
+    </div>
+    <div class="sp-row">
+      <div><div class="sp-label">Acento secundario</div><div class="sp-sub">Color de apoyo</div></div>
+      <input type="color" id="subAccent2" value="${state.settings.accent2}" style="width:44px;height:32px;padding:0;border-radius:10px;border:1px solid var(--border);background:transparent">
+    </div>
+  `;
+  settingsContent.appendChild(body);
+  const tg = body.querySelector('#subThemeToggle');
+  tg.addEventListener('click', ()=>{ toggleTheme(); renderSettingsView('appearance'); });
+  tg.addEventListener('keydown', e=>{
+    if(e.key==='Enter'||e.key===' '){ e.preventDefault(); tg.click(); }
+  });
+  body.querySelector('#subAccent').addEventListener('input', e=>{
+    state.settings.accent = e.target.value; applyTheme(); save();
+  });
+  body.querySelector('#subAccent2').addEventListener('input', e=>{
+    state.settings.accent2 = e.target.value; applyTheme(); save();
+  });
+}
+
+/* -------- Subpantalla: Notificaciones -------- */
+function renderNotifications(){
+  const perm = notifPermission();
+  const enabled = !!state.settings.notificationsEnabled && perm === 'granted';
+  const body = document.createElement('div');
+  body.className = 'sp-body';
+  body.innerHTML = `
+    <div class="sp-row">
+      <div>
+        <div class="sp-label">Avisos</div>
+        <div class="sp-sub">${enabled?'Activados':'Sin activar'}</div>
+      </div>
+      <div class="sp-toggle ${enabled?'on':''}" id="subNotifToggle" role="switch" aria-checked="${enabled}" tabindex="0" title="Activar/desactivar avisos"></div>
+    </div>
+    <div class="sp-row">
+      <div><div class="sp-label">Estado del permiso</div></div>
+      <span class="sp-state ${perm==='granted'?'granted':'denied'}" id="subNotifState">${perm==='granted'?'Concedido':'Denegado'}</span>
+    </div>
+    <div class="sp-row">
+      <div><div class="sp-label">Recordatorios pendientes</div><div class="sp-sub">Tareas atrasadas, próximas y exámenes</div></div>
+      <button type="button" class="sp-btn" id="subOpenReminders">Ver</button>
+    </div>
+  `;
+  settingsContent.appendChild(body);
+  const tg = body.querySelector('#subNotifToggle');
+  tg.addEventListener('click', ()=>{
+    const isOn = !!state.settings.notificationsEnabled && notifPermission() === 'granted';
+    if(isOn) disableNotifications(); else requestAndEnableNotifications();
+    renderNotifications();
+  });
+  tg.addEventListener('keydown', e=>{
+    if(e.key==='Enter'||e.key===' '){ e.preventDefault(); tg.click(); }
+  });
+  body.querySelector('#subOpenReminders').addEventListener('click', ()=>{
+    closeSettingsPopover();
+    const { late, soon, exams } = classifyReminders();
+    renderReminderList([...late, ...soon, ...exams]);
+    reminderList.classList.add('open');
+    toggleReminderList.textContent = 'Ocultar lista';
+    reminderBanner.scrollIntoView({behavior:'smooth', block:'start'});
+  });
+}
+
+/* -------- Subpantalla: Materias -------- */
+function renderSubjects(){
+  const body = document.createElement('div');
+  body.className = 'sp-body';
+  const all = getSubjectOptions();
+  body.innerHTML = `
+    <div class="sp-sub" style="margin-bottom:8px">Materias base y personalizadas disponibles en el horario y las tareas.</div>
+    <div class="subjects-list" id="subjectsList"></div>
+    <div class="subject-add">
+      <input type="text" id="newSubjectInput" class="sp-input" placeholder="Nueva materia...">
+      <button type="button" class="sp-btn" id="addSubjectBtn">Añadir</button>
+    </div>
+  `;
+  settingsContent.appendChild(body);
+  const listEl = body.querySelector('#subjectsList');
+  function renderList(){
+    const opts = getSubjectOptions();
+    listEl.innerHTML = opts.map(s=>`
+      <div class="subject-item">
+        <span class="s-name">${escapeHtml(s)}</span>
+        ${BASE_SUBJECTS.includes(s) ? '<span class="sp-sub" style="flex:0 0 auto">Base</span>' :
+          `<button type="button" class="s-del" data-del="${escapeHtml(s)}" aria-label="Eliminar ${escapeHtml(s)}">✕</button>`}
+      </div>
+    `).join('');
+    listEl.querySelectorAll('[data-del]').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const s = btn.dataset.del;
+        state.customSubjects = (state.customSubjects||[]).filter(x=>x!==s);
+        save(); refreshSubjectSelects(); renderSubjects();
+        showToast('Materia eliminada', '🗑️');
+      });
+    });
+  }
+  renderList();
+  body.querySelector('#addSubjectBtn').addEventListener('click', ()=>{
+    const inp = body.querySelector('#newSubjectInput');
+    const val = (inp.value || '').trim();
+    if(!val){ showToast('Escribe el nombre de la materia', '⚠️'); return; }
+    if(BASE_SUBJECTS.includes(val) || (state.customSubjects||[]).includes(val)){
+      showToast('Esa materia ya existe', 'ℹ️'); return;
+    }
+    state.customSubjects = [...(state.customSubjects||[]), val];
+    save(); refreshSubjectSelects();
+    inp.value = '';
+    renderSubjects();
+    showToast('Materia añadida', '✅');
+  });
+}
+
+/* -------- Subpantalla: Organización -------- */
+function renderOrganization(){
+  const body = document.createElement('div');
+  body.className = 'sp-body';
+  body.innerHTML = `
+    <div class="sp-row">
+      <div><div class="sp-label">Orden de los tableros</div><div class="sp-sub">Arrastra para reordenar las secciones</div></div>
+      <button type="button" class="sp-btn" id="subOpenOrder">Abrir</button>
+    </div>
+    <div class="sp-row">
+      <div><div class="sp-label">Inicio de semana</div><div class="sp-sub">Primer día de la semana</div></div>
+      <select id="subWeekStart" class="sp-select" style="width:auto">
+        <option value="0" ${state.settings.weekStart===0?'selected':''}>Lunes</option>
+        <option value="6" ${state.settings.weekStart===6?'selected':''}>Domingo</option>
+      </select>
+    </div>
+    <div class="sp-row">
+      <div><div class="sp-label">Pestañas Lun–Vie</div><div class="sp-sub">Mostrar pestañas por día en el horario</div></div>
+      <div class="sp-toggle ${state.settings.scheduleTabs?'on':''}" id="subTabsToggle" role="switch" aria-checked="${state.settings.scheduleTabs}" tabindex="0"></div>
+    </div>
+    <div class="sp-row">
+      <div><div class="sp-label">Franja de recreo</div><div class="sp-sub">Mostrar recreo entre bloques del horario</div></div>
+      <div class="sp-toggle ${state.settings.scheduleRecess?'on':''}" id="subRecessToggle" role="switch" aria-checked="${state.settings.scheduleRecess}" tabindex="0"></div>
+    </div>
+  `;
+  settingsContent.appendChild(body);
+  body.querySelector('#subOpenOrder').addEventListener('click', ()=>{
+    closeSettingsPopover();
+    openOrderModal();
+  });
+  body.querySelector('#subWeekStart').addEventListener('change', e=>{
+    state.settings.weekStart = parseInt(e.target.value, 10);
+    save(); renderCalendar();
+  });
+  const tabsTg = body.querySelector('#subTabsToggle');
+  tabsTg.addEventListener('click', ()=>{
+    state.settings.scheduleTabs = !state.settings.scheduleTabs;
+    save(); renderScheduleView(); renderOrganization();
+  });
+  const recTg = body.querySelector('#subRecessToggle');
+  recTg.addEventListener('click', ()=>{
+    state.settings.scheduleRecess = !state.settings.scheduleRecess;
+    save(); renderScheduleView(); renderOrganization();
+  });
+}
+
+/* -------- Subpantalla: Datos y respaldo -------- */
+function renderData(){
+  const body = document.createElement('div');
+  body.className = 'sp-body';
+  body.innerHTML = `
+    <div class="sp-row">
+      <div><div class="sp-label">Exportar respaldo</div><div class="sp-sub">Descargar tareas, horario y ajustes como JSON</div></div>
+      <button type="button" class="sp-btn" id="subExport">Exportar</button>
+    </div>
+    <div class="sp-row">
+      <div><div class="sp-label">Importar respaldo</div><div class="sp-sub">Restaurar datos desde un archivo JSON</div></div>
+      <button type="button" class="sp-btn" id="subImport">Importar</button>
+      <input type="file" id="subImportFile" accept="application/json" hidden>
+    </div>
+    <div class="sp-row" style="justify-content:center">
+      <button type="button" class="sp-btn danger" id="subFactoryReset" style="width:100%">🗑️ Restablecer de fábrica</button>
+    </div>
+  `;
+  settingsContent.appendChild(body);
+  body.querySelector('#subExport').addEventListener('click', ()=>{
+    const blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `studyhub-backup-${todayLocalStr()}.json`;
+    a.click();
+    showToast('Respaldo exportado', '⬇️');
+  });
+  const fileInput = body.querySelector('#subImportFile');
+  body.querySelector('#subImport').addEventListener('click', ()=>fileInput.click());
+  fileInput.addEventListener('change', e=>{
+    const f = e.target.files[0]; if(!f) return;
+    const reader = new FileReader();
+    reader.onload = ()=>{
+      try{
+        const parsed = JSON.parse(reader.result);
+        const merged = {...DEFAULT, ...parsed};
+        merged.settings = {...DEFAULT.settings, ...(parsed.settings||{})};
+        merged.profile = {...DEFAULT.profile, ...(parsed.profile||{})};
+        merged.customSubjects = Array.isArray(parsed.customSubjects) ? parsed.customSubjects : [];
+        merged.tasks = (merged.tasks||[]).map(migrateTask);
+        state = merged; save();
+        renderAll(); refreshSubjectSelects(); refreshAllWeekPreviews();
+        showToast('Respaldo importado', '⬆️');
+      }catch{ showToast('Archivo inválido', '⚠️'); }
+    };
+    reader.readAsText(f);
+  });
+  body.querySelector('#subFactoryReset').addEventListener('click', ()=>{
+    closeSettingsPopover();
+    resetModal.classList.add('open');
+  });
+}
+
+/* -------- Subpantalla: Perfil de estudiante -------- */
+function renderProfile(){
+  const body = document.createElement('div');
+  body.className = 'sp-body';
+  body.innerHTML = `
+    <div class="sp-field">
+      <label>Nombre</label>
+      <input type="text" id="profileName" class="sp-input" placeholder="Tu nombre" value="${escapeHtml(state.profile.name||'')}">
+    </div>
+    <div class="sp-field">
+      <label>Curso / Grado</label>
+      <input type="text" id="profileCourse" class="sp-input" placeholder="Ej. 6to grado" value="${escapeHtml(state.profile.course||'')}">
+    </div>
+    <div class="sp-field">
+      <label>Objetivos académicos</label>
+      <textarea id="profileGoals" class="sp-input" rows="3" placeholder="Ej. Mejorar en matemáticas">${escapeHtml(state.profile.goals||'')}</textarea>
+    </div>
+    <div style="display:flex;justify-content:flex-end">
+      <button type="button" class="sp-btn" id="profileSave">Guardar</button>
+    </div>
+  `;
+  settingsContent.appendChild(body);
+  body.querySelector('#profileSave').addEventListener('click', ()=>{
+    state.profile.name = body.querySelector('#profileName').value.trim();
+    state.profile.course = body.querySelector('#profileCourse').value.trim();
+    state.profile.goals = body.querySelector('#profileGoals').value.trim();
+    save();
+    showToast('Perfil guardado', '👤');
+  });
+}
+
+/* -------- Subpantalla: Acerca de Study -------- */
+function renderAbout(){
+  const body = document.createElement('div');
+  body.className = 'sp-body';
+  body.innerHTML = `
+    <div class="sp-row"><div><div class="sp-label">Versión</div><div class="sp-sub">1.0.0</div></div></div>
+    <div class="sp-row"><div><div class="sp-label">Desarrollador</div><div class="sp-sub">Study · Tareas — proyecto educativo</div></div></div>
+    <div class="sp-row"><div><div class="sp-label">Propósito</div><div class="sp-sub">Ayudar a estudiantes a organizar tareas, horarios y recordatorios sin necesidad de conexión.</div></div></div>
+    <div class="sp-row"><div><div class="sp-label">Datos</div><div class="sp-sub">Todo se guarda localmente en tu navegador.</div></div></div>
+  `;
+  settingsContent.appendChild(body);
+}
 
 /* ========== MODAL "ORDEN DE LOS TABLEROS" ========== */
 const orderModal = document.getElementById('orderModal');
 const orderRows = document.getElementById('orderRows');
-const openOrderModalBtn = document.getElementById('openOrderModalBtn');
 const orderResetBtn = document.getElementById('orderResetBtn');
 const orderCancelBtn = document.getElementById('orderCancelBtn');
 const orderDoneBtn = document.getElementById('orderDoneBtn');
@@ -2689,7 +2858,6 @@ function openOrderModal(){
   orderDraft = (Array.isArray(sectionOrder) && sectionOrder.length === 4)
     ? [...sectionOrder] : [...DEFAULT_ORDER];
   renderOrderRows();
-  closeSettingsPopover();
   orderModal.classList.add('open');
 }
 function closeOrderModal(){
@@ -2733,7 +2901,6 @@ function startOrderDrag(row, downEvent){
   const startRect = row.getBoundingClientRect();
   const offsetY = downEvent.clientY - startRect.top;
   const rowHeight = startRect.height;
-
   const placeholder = document.createElement('div');
   placeholder.className = 'order-row placeholder';
   placeholder.style.height = rowHeight + 'px';
@@ -2742,10 +2909,8 @@ function startOrderDrag(row, downEvent){
   placeholder.style.border = '1px dashed var(--accent)';
   placeholder.style.borderRadius = '12px';
   placeholder.style.flex = '0 0 auto';
-
   row.style.display = 'none';
   orderRows.insertBefore(placeholder, row);
-
   const ghost = document.createElement('div');
   ghost.className = 'order-ghost';
   ghost.innerHTML = `<span class="grip" aria-hidden="true">⠿</span>
@@ -2754,13 +2919,11 @@ function startOrderDrag(row, downEvent){
   ghost.style.height = startRect.height + 'px';
   document.body.appendChild(ghost);
   document.body.classList.add('dragging-order');
-
   function positionGhost(clientY){
     const y = clientY - offsetY;
     ghost.style.transform = `translate(${startRect.left}px, ${y}px)`;
   }
   positionGhost(downEvent.clientY);
-
   function onPointerMove(e){
     positionGhost(e.clientY);
     const ghostRect = ghost.getBoundingClientRect();
@@ -2790,14 +2953,11 @@ function startOrderDrag(row, downEvent){
     orderDraft = Array.from(orderRows.querySelectorAll('.order-row')).map(r=>r.dataset.id);
     dragState = null;
   }
-
   dragState = { ghost, placeholder, pointerMove: onPointerMove, pointerUp: onPointerUp };
   document.addEventListener('pointermove', onPointerMove);
   document.addEventListener('pointerup', onPointerUp);
   document.addEventListener('pointercancel', onPointerUp);
 }
-
-openOrderModalBtn.addEventListener('click', openOrderModal);
 orderCancelBtn.addEventListener('click', closeOrderModal);
 orderModal.addEventListener('click', e=>{ if(e.target===orderModal) closeOrderModal(); });
 orderResetBtn.addEventListener('click', ()=>{
@@ -2821,9 +2981,6 @@ document.addEventListener('keydown', e=>{
 const resetModal = document.getElementById('resetModal');
 const resetCancel = document.getElementById('resetCancel');
 const resetConfirm = document.getElementById('resetConfirm');
-document.getElementById('factoryResetBtn').addEventListener('click', ()=>{
-  resetModal.classList.add('open');
-});
 resetCancel.addEventListener('click', ()=>resetModal.classList.remove('open'));
 resetModal.addEventListener('click', e=>{ if(e.target===resetModal) resetModal.classList.remove('open'); });
 resetConfirm.addEventListener('click', ()=>{
@@ -2879,6 +3036,7 @@ function initSplash(){
 function renderAll(){
   applyTheme();
   applySectionOrder();
+  refreshSubjectSelects();
   renderScheduleView();
   renderReminders();
   renderCalendar();
