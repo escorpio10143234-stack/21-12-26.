@@ -823,15 +823,41 @@ const gcMsg = document.getElementById('gcMsg');
 const gcOk = document.getElementById('gcOk');
 const gcCancel = document.getElementById('gcCancel');
 let pendingMove = null;
+
+/* ===== Nueva regla: Pendiente -> Terminado ===== */
 const CONFIRM_RULES = {
   'todo->doing': { msg:'¿Seguro que tu tarea está en progreso?', cancelLabel:'No está en proceso' },
-  'doing->done': { msg:'¿Seguro que ya terminaste esta tarea?', cancelLabel:'No está terminada' }
+  'doing->done': { msg:'¿Seguro que ya terminaste esta tarea?', cancelLabel:'No está terminada' },
+  'todo->done':  { msg:'¿Seguro que ya terminaste esta tarea?', cancelLabel:'No está terminada' }
 };
-function openGlassConfirm({ message, cancelLabel, onConfirm, onCancel }){
+
+/* Crea (una sola vez) un párrafo de contexto discreto dentro del glass */
+function ensureGcContext(){
+  let ctx = document.getElementById('gcTaskContext');
+  if(!ctx){
+    ctx = document.createElement('p');
+    ctx.id = 'gcTaskContext';
+    ctx.style.cssText = 'position:relative;z-index:1;font-size:11px;color:var(--muted);margin:-6px 0 10px;line-height:1.35;';
+    gcMsg.insertAdjacentElement('afterend', ctx);
+  }
+  return ctx;
+}
+function setGcContext(task){
+  const ctx = ensureGcContext();
+  if(!task){ ctx.textContent = ''; ctx.style.display = 'none'; return; }
+  const parts = [];
+  if(task.subject) parts.push(task.subject);
+  if(task.title) parts.push(task.title);
+  ctx.textContent = parts.join(' · ');
+  ctx.style.display = parts.length ? '' : 'none';
+}
+
+function openGlassConfirm({ message, cancelLabel, onConfirm, onCancel, task }){
   if(pendingMove) closeGlassConfirm(true);
   gcMsg.textContent = message;
   gcCancel.textContent = cancelLabel || 'Cancelar';
   gcOk.textContent = 'Estoy seguro';
+  setGcContext(task || null);
   glassConfirm.classList.add('show');
   glassConfirm.setAttribute('aria-hidden','false');
   pendingMove = { onConfirm, onCancel };
@@ -843,6 +869,8 @@ function closeGlassConfirm(cancelled){
   pendingMove = null;
   glassConfirm.classList.remove('show');
   glassConfirm.setAttribute('aria-hidden','true');
+  const ctx = document.getElementById('gcTaskContext');
+  if(ctx){ ctx.textContent = ''; ctx.style.display = 'none'; }
   if(cancelled && typeof pm.onCancel === 'function') pm.onCancel();
 }
 gcOk.addEventListener('click', ()=>{
@@ -851,10 +879,17 @@ gcOk.addEventListener('click', ()=>{
   pendingMove = null;
   glassConfirm.classList.remove('show');
   glassConfirm.setAttribute('aria-hidden','true');
+  const ctx = document.getElementById('gcTaskContext');
+  if(ctx){ ctx.textContent = ''; ctx.style.display = 'none'; }
   if(typeof pm.onConfirm === 'function') pm.onConfirm();
 });
 gcCancel.addEventListener('click', ()=>closeGlassConfirm(true));
 document.addEventListener('keydown', e=>{ if(e.key==='Escape' && pendingMove) closeGlassConfirm(true); });
+
+/* Cerrar el glass al hacer clic en el backdrop (fondo del overlay) */
+glassConfirm.addEventListener('click', e=>{
+  if(e.target === glassConfirm){ closeGlassConfirm(true); }
+});
 
 /* ========== MOVIMIENTO DE TAREAS ========== */
 function requestMove(taskId, toCol, opts = {}){
@@ -869,6 +904,7 @@ function requestMove(taskId, toCol, opts = {}){
     openGlassConfirm({
       message: rule.msg,
       cancelLabel: rule.cancelLabel,
+      task: t,
       onConfirm: ()=>applyMove(taskId, fromCol, toCol, opts),
       onCancel: ()=>{
         showToast('Movimiento cancelado', '↩️');
@@ -890,6 +926,7 @@ function applyMove(taskId, fromCol, toCol, opts){
   if(toCol==='done' && !t.completedAt) t.completedAt = Date.now();
   if(toCol!=='done') t.completedAt = null;
   save(); renderAll();
+  if(toCol === 'done') showToast('Tarea marcada como terminada', '🏁');
   if(opts.focusAfter){
     requestAnimationFrame(()=>{
       const c = document.querySelector(`.card[data-id="${taskId}"]`);
@@ -1121,21 +1158,40 @@ editForm.addEventListener('submit', e=>{
       dueDate = { day:v.day, month:v.month, year:27 };
     }
   }
-  t.title = title;
-  t.subject = subject;
-  t.description = document.getElementById('editDesc').value.trim();
-  t.type = document.getElementById('editType').value || 'tarea';
-  t.dueDate = dueDate;
   const newStatus = document.getElementById('editStatus').value;
-  if(newStatus !== t.status){
-    t.status = newStatus;
-    if(t.status==='done' && !t.completedAt) t.completedAt = Date.now();
-    if(t.status!=='done') t.completedAt = null;
+  const prevStatus = t.status;
+
+  /* ===== Nueva confirmación: Pendiente -> Terminado desde el modal ===== */
+  const applyChanges = ()=>{
+    t.title = title;
+    t.subject = subject;
+    t.description = document.getElementById('editDesc').value.trim();
+    t.type = document.getElementById('editType').value || 'tarea';
+    t.dueDate = dueDate;
+    if(newStatus !== prevStatus){
+      t.status = newStatus;
+      if(t.status==='done' && !t.completedAt) t.completedAt = Date.now();
+      if(t.status!=='done') t.completedAt = null;
+    }
+    save();
+    if(editWeekCtl) editWeekCtl.turnOff();
+    closeEditModal(); renderAll();
+    showToast(newStatus === 'done' && prevStatus !== 'done' ? 'Tarea marcada como terminada' : 'Tarea actualizada', '✏️');
+  };
+
+  if(prevStatus === 'todo' && newStatus === 'done'){
+    openGlassConfirm({
+      message:'¿Seguro que ya terminaste esta tarea?',
+      cancelLabel:'No está terminada',
+      task: t,
+      onConfirm: applyChanges,
+      onCancel: ()=>{
+        showToast('Cambios no guardados: la tarea sigue en Pendiente', '↩️');
+      }
+    });
+    return;
   }
-  save();
-  if(editWeekCtl) editWeekCtl.turnOff();
-  closeEditModal(); renderAll();
-  showToast('Tarea actualizada', '✏️');
+  applyChanges();
 });
 
 /* ========== MODAL ELIMINAR ========== */
